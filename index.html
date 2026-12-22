@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
 <style>
-/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and a dealt hand of project cards, a light sheet that rides up over it, sticky stacked case cards, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
+/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and a dealt hand of project cards, a pinned scroll showcase where the cards dissolve into phones and laptops, a light sheet, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
 :root{
   color-scheme:light;
   --ink:#0B0A0A;        /* near-black bands */
@@ -70,13 +70,17 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .band{border-radius:clamp(24px,3vw,40px)}
 
 /* ---------- hero ---------- */
-.hero{--gold:#F3C983;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100vh + 56px);min-height:calc(100svh + 56px);background:radial-gradient(85% 62% at 50% -4%,#A81C13 0%,#5A0F0A 42%,transparent 88%),var(--ink);color:#fff;padding:calc(24px + env(safe-area-inset-top,0px)) 0 56px;overflow:hidden;text-align:center}
+.flow{position:relative;background:var(--paper);height:760vh}
+#work{position:absolute;left:0;width:1px;pointer-events:none}
+.hero{--gold:#F3C983;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;background:radial-gradient(85% 62% at 50% -4%,#A81C13 0%,#5A0F0A 42%,transparent 88%),var(--ink);color:#fff;padding:calc(24px + env(safe-area-inset-top,0px)) 0 0;overflow:hidden;text-align:center}
 .hero :focus-visible{outline-color:var(--gold)}
 #dots{position:absolute;inset:0 0 auto;width:100%;height:min(780px,78%);pointer-events:none}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 20px/1 var(--sans);letter-spacing:-.01em}
 .logo img{width:34px;height:auto}
 .hero .logo{position:relative;min-height:56px;gap:14px;font-size:24px}
 .hero .logo img{width:50px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,6,5,.35),rgba(11,6,5,.62));opacity:0;transition:opacity .6s}
+.hero.past::before{opacity:1}
 .hero-copy{position:relative;z-index:3;display:grid;justify-items:center;width:100%;margin-block:auto;padding:clamp(18px,3.4vh,40px) max(16px,env(safe-area-inset-right,0px)) clamp(26px,4.4vh,48px) max(16px,env(safe-area-inset-left,0px))}
 .hero h1{font:700 clamp(42px,min(6.1vw,11vh),100px)/1.1 var(--sans);letter-spacing:-.035em;text-wrap:balance}
 .hero h1 .w{display:inline-block}
@@ -121,13 +125,57 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .pc-b img{width:52%}
 .pc:focus-visible{outline:0}
 .pc:focus-visible .pc-f{box-shadow:0 0 0 3px var(--gold),0 16px 34px rgba(0,0,0,.42)}
+/* the showcase: devices drawn on the canvas, words and chips on top */
+.show{position:absolute;inset:0;z-index:4;text-align:left;visibility:hidden;pointer-events:none}
+.show.on{visibility:visible}
+.show canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.show h2{position:absolute;left:clamp(16px,5.4vw,96px);top:clamp(96px,13vh,132px);font:700 clamp(18px,1.6vw,24px)/1.2 var(--sans);color:#F1DFDB;opacity:0;transition:opacity .5s}
+.show.on h2{opacity:1}
+.show-txt{position:absolute;left:clamp(16px,5.4vw,96px);bottom:clamp(104px,15vh,150px);width:min(35vw,560px);display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,2vw,32px);align-items:end}
+.pills{display:grid;gap:6px}
+.pill{--p:0;position:relative;width:44px;height:26px;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:none;color:#C9B9B6;font:600 13px/1 var(--sans);overflow:hidden;cursor:pointer;pointer-events:auto;transition:height .45s var(--e),color .3s,border-color .3s}
+.pill::before{content:"";position:absolute;inset:0;background:var(--red);transform:scaleX(var(--p));transform-origin:0 50%;opacity:0;transition:opacity .3s}
+.pill.on{height:44px;color:#fff;border-color:rgba(243,201,131,.6)}
+.pill.on::before{opacity:1}
+.pill span{position:relative}
+.steps{position:relative;display:grid}
+.step{grid-area:1/1;align-self:end;visibility:hidden;opacity:0;filter:blur(8px);transform:translateY(22px);transition:opacity .4s,filter .4s,transform .55s var(--e),visibility 0s .4s}
+.step.on{visibility:visible;opacity:1;filter:none;transform:none;transition-delay:.08s,.08s,.08s,0s}
+.show.on .step.on{pointer-events:auto}
+.step i{font:italic 700 clamp(17px,1.4vw,21px)/1.2 var(--serif);color:var(--gold)}
+.step h3{margin:8px 0 12px;font:700 clamp(28px,min(3.5vw,6vh),54px)/1.06 var(--sans);letter-spacing:-.03em}
+.step p{margin:0 0 20px;max-width:44ch;color:#DCCBC7;font-size:17px;line-height:1.5}
+.step a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font:700 16px/1 var(--sans);transition:background .2s,border-color .2s}
+.step a:hover{background:rgba(255,255,255,.08);border-color:var(--gold)}
+.step a svg{width:18px;height:18px;transition:transform .25s var(--e)}
+.step a:hover svg{transform:translateX(4px)}
+.chips{position:absolute;left:var(--dx);top:var(--dy);opacity:0;transition:opacity .3s}
+.chips.on{opacity:var(--chip,1)}
+.chips span{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));translate:-50% -50%;padding:14px 18px;border-radius:16px;background:rgba(40,16,13,.52);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.2);color:#fff;font:700 clamp(14px,1.15vw,17px)/1.25 var(--sans);white-space:nowrap;scale:.8;transition:scale .55s cubic-bezier(.34,1.56,.64,1)}
+.chips.on span{scale:1}
+.chips span:nth-child(2){transition-delay:.08s}.chips span:nth-child(3){transition-delay:.16s}
+.chips small{display:block;font:500 13px/1.3 var(--sans);color:#E3CFCA}
+/* no WebGL: flat framed screens in the same place */
+.flat{position:absolute;left:var(--dx);top:var(--dy);translate:-50% -50%;max-width:46vw;max-height:60vh;border-radius:22px;border:6px solid #1b1514;opacity:0;transition:opacity .4s}
+.gl .flat{display:none}
+.show.on .flat.on{opacity:1}
+@media (max-width:760px),(max-aspect-ratio:95/100){
+  .show h2{left:0;right:0;top:84px;text-align:center;font-size:17px}
+  .show-txt{left:16px;right:16px;width:auto;bottom:92px;grid-template-columns:1fr;gap:14px}
+  .pills{grid-auto-flow:column;justify-content:start}
+  .pill{width:34px;height:30px;transition:width .45s var(--e),color .3s}.pill.on{width:64px;height:30px}
+  .pill::after{content:"";position:absolute;inset:-8px 0}
+  .step h3{margin:4px 0 8px;font-size:clamp(25px,7vw,32px)}
+  .step p{margin-bottom:12px;font-size:15.5px;line-height:1.42}
+  .chips{display:none}
+  .flat{max-width:80vw;max-height:40vh}
+}
+@media (min-width:761px) and (max-aspect-ratio:95/100){.show h2{top:100px;font-size:21px}.show-txt{left:48px;right:48px;bottom:120px}.step h3{font-size:44px}.step p{font-size:18px;max-width:56ch}}
 @media (max-width:1000px){
-  .hero{min-height:0}
   .hero-copy{padding-top:56px;padding-bottom:64px}
   .hand{--cw:min(30vw,270px)}
 }
 @media (max-width:760px){
-  .hero{min-height:0}
   .hero-copy{margin-block:0;padding-top:32px;padding-bottom:36px}
   .hero h1{font-size:clamp(40px,12.2vw,72px);line-height:1.08}
   #dots{height:560px}
@@ -137,7 +185,7 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 @keyframes marquee{to{transform:translateX(-50%)}}
 
 /* ---------- light sheet: trusted by ---------- */
-.sheet{position:relative;z-index:2;margin-top:-56px;background:var(--paper);border-radius:clamp(24px,3vw,40px) clamp(24px,3vw,40px) 0 0}
+.sheet{position:relative;z-index:2;background:var(--paper)}
 .trust{padding-block:clamp(56px,7vw,90px) clamp(24px,3vw,40px)}
 .trust h2{text-align:center;font:700 clamp(22px,2.4vw,30px)/1.2 var(--sans)}
 .logos{margin-top:34px;display:grid;gap:22px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);overflow:hidden}
@@ -147,25 +195,6 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .logo-row img:hover{filter:none;opacity:1}
 .logo-row b{font:800 26px/1 var(--sans);letter-spacing:-.02em;color:#9B9192;white-space:nowrap}
 
-/* ---------- stacked case cards ---------- */
-.cases{padding-top:clamp(40px,5vw,60px)}
-.stack{display:grid;gap:28px;padding-bottom:20px}
-.case{position:sticky;top:calc(var(--stack-top) + env(safe-area-inset-top,0px) + var(--i)*var(--step));display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(20px,3vw,48px);padding:clamp(22px,3vw,40px);border-radius:24px;background:var(--bg);min-height:440px;transform-origin:50% 0;box-shadow:0 -1px 0 rgba(0,0,0,.04),0 18px 40px rgba(40,10,8,.08)}
-.case .txt{display:flex;flex-direction:column;gap:14px;min-width:0}
-.case .ind{font:700 italic 22px/1 var(--serif)}
-.case h3{font:700 clamp(26px,3vw,40px)/1.12 var(--sans)}
-.case p{margin:0;color:#3F3536;max-width:46ch}
-.case dl{margin:auto 0 0;padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.case dt{font-size:15px;color:#6B5E5F}
-.case dd{margin:2px 0 0;font:700 clamp(18px,1.8vw,22px)/1.2 var(--sans)}
-.case .open{margin-top:6px;text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:12px;background:#fff;border:0;font:700 16px/1.2 var(--sans);color:var(--text);cursor:pointer;text-align:left;transition:transform .25s var(--e),box-shadow .25s}
-.case .open small{display:block;font:500 14px/1.3 var(--sans);color:var(--muted)}
-.case .open svg{width:22px;height:22px;color:var(--red);flex:none;transition:transform .25s var(--e)}
-.case .open:hover{box-shadow:0 10px 24px rgba(0,0,0,.08)}
-.case .open:hover svg{transform:translateX(4px)}
-.case .open:active{transform:scale(.98)}
-.case figure{margin:0;border-radius:16px;overflow:hidden;min-height:300px;background:#fff}
-.case figure img{width:100%;height:100%;object-fit:cover}
 .more{display:flex;justify-content:center;padding-top:44px}
 
 /* ---------- services ---------- */
@@ -308,12 +337,6 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
 .reqnote{font-size:14px;color:#B6ABAA}
 .svc a,.contact .li{min-height:44px}
 .dock a{min-height:44px;display:inline-flex;align-items:center}
-/* stacked cards: each new card slides over the last, leaving the previous card's industry label showing (as on the reference) */
-.stack{--stack-top:24px;--step:56px;padding-bottom:12vh}
-.case{height:min(470px,calc(100vh - 150px - var(--i)*var(--step)));min-height:0;overflow:hidden}
-.case .txt{min-height:0}
-.case figure{min-height:0;height:100%}
-@media (max-height:860px) and (min-width:961px){.stack{--step:44px}.case p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 @media (max-width:600px){.dock a{padding:0 10px}.dock .talk{padding:0 14px}}
 
 
@@ -342,13 +365,6 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
 
 /* ---------- responsive ---------- */
 @media (max-width:960px){
-  .stack{--stack-top:12px;--step:46px;gap:18px}
-  .case{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:min(620px,calc(100svh - 96px - var(--i)*var(--step)));gap:14px}
-  .case dl{display:none}
-  .case p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px}
-  .case h3{font-size:clamp(22px,6vw,28px)}
-  .case .txt{gap:10px}
-  .case figure{height:100%;min-height:0;aspect-ratio:auto;border-radius:14px}
   .svc{grid-template-columns:1fr}
   .svc .txt{position:static}
   .contact{grid-template-columns:1fr}
@@ -363,8 +379,6 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
   .dock .opt{display:none}
   .dock .talk{padding:11px 14px}
   .totop{display:none}
-  .case{padding:18px}
-  .case dl{grid-template-columns:1fr 1fr}
   .logo-row{gap:40px}
   .logo-row img{height:26px}
   .fgrid{grid-template-columns:1fr}
@@ -390,6 +404,8 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
 <a class="skip" href="#work">Skip to the work</a>
 <main id="top">
   <!-- HERO -->
+  <div class="flow" id="flow">
+  <div id="work"></div>
   <header class="hero">
     <canvas id="dots" aria-hidden="true"></canvas>
     <a class="logo" href="#top" aria-label="DDbyAlfonzo home"><img src="img/logo.webp" alt="" width="160" height="172">DDbyAlfonzo</a>
@@ -399,7 +415,15 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
       <div class="hero-ctas"><a class="btn" href="#contact">Let's talk <svg><use href="#i-arrow"/></svg></a><a class="ghost" href="#work">See the work</a></div>
     </div>
     <div class="hand" id="hand" role="group" aria-label="Recent projects"></div>
+    <div class="show" id="show">
+      <canvas id="showGL" aria-hidden="true"></canvas>
+      <div id="flats" aria-hidden="true"></div>
+      <div aria-hidden="true"><div class="chips"><span style="--x:-27;--y:-17">~700k<small>cars in FNB’s digital garage</small></span><span style="--x:25;--y:14">Licence renewal<small>in the same app</small></span></div><div class="chips"><span style="--x:-36;--y:-30">Vitality<small>website redesign</small></span><span style="--x:2;--y:33">Phone and desktop<small>one clear story</small></span></div><div class="chips"><span style="--x:-25;--y:-15">Close, refer or escalate<small>every request</small></span><span style="--x:24;--y:12">Bank-owned<small>and secure</small></span></div><div class="chips"><span style="--x:-36;--y:-30">Live location<small>people and vehicles</small></span><span style="--x:2;--y:33">Time in each zone<small>across the mine</small></span></div><div class="chips"><span style="--x:-36;--y:-30">FATCA and CRS<small>reports automated</small></span><span style="--x:28;--y:31">Client data<small>classified in one place</small></span></div><div class="chips"><span style="--x:-36;--y:-30">Live activity<small>on every safe</small></span><span style="--x:28;--y:31">Cash counts<small>and printed receipts</small></span></div></div>
+      <h2>Proven work in <em class="s">every</em> industry</h2>
+      <div class="show-txt"><div class="pills" id="pills"></div><div class="steps" id="steps"></div></div>
+    </div>
   </header>
+  </div>
 
   <!-- TRUSTED BY -->
   <section class="sheet" aria-labelledby="trustH">
@@ -413,13 +437,7 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
     </div>
 
     <!-- CASES -->
-    <div class="wrap sec cases" id="work">
-      <div class="sec-head rv">
-        <span class="chip">Selected work</span>
-        <h2>Proven work in <em class="s">every</em> industry</h2>
-        <p>Banking, health, mining, recruitment and security. Each project starts with the people using it.</p>
-      </div>
-      <div class="stack" id="stack"></div>
+    <div class="wrap cases">
       <div class="quotes" id="quotes" hidden>
         <div class="sec-head rv" style="margin-top:clamp(56px,7vw,90px)"><span class="chip">Kind words</span><h2>What clients <em class="s">say</em></h2></div>
         <div class="qgrid" id="qgrid"></div>
@@ -618,12 +636,11 @@ $('#tick1').innerHTML=[...T1,...T1].map(t=>`<span>${t}</span><i></i>`).join('');
 const T2=['Design and development in one place','A reply within one working day','Built for phones first','Johannesburg, working worldwide'];
 $('#tick2').innerHTML=[...T2,...T2,...T2].map(t=>`<span>${t}</span><i></i>`).join('');
 
-/* stacked case cards */
-$('#stack').innerHTML=CASES.map((c,i)=>`<article class="case" style="--i:${i};--bg:${c.bg}">
-  <div class="txt"><span class="ind">${c.ind}</span><h3>${c.title}</h3><p>${c.sum}</p>
-  <dl>${c.meta.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-  <a class="open" href="#case-${c.id}" data-case="${c.id}"><span>Read the case study<small>${c.role} · ${c.status}</small></span>${arrow}</a></div>
-  <figure><img src="img/${c.img}" alt="${c.meta[0][1]} project mockup" ${i>1?'loading="lazy"':''}></figure></article>`).join('');
+/* showcase steps, in the order javascript/showcase.js draws the devices */
+const SHOW=['fnb','discovery','capitec','huawei','absa','vikela'].map(id=>CASES.find(c=>c.id===id));
+$('#steps').innerHTML=SHOW.map(c=>`<article class="step"><i>${c.meta[0][1]} · ${c.ind}</i><h3>${c.title}</h3><p>${c.sum}</p><a href="#case-${c.id}" data-case="${c.id}">Read the case study ${arrow}</a></article>`).join('');
+$('#flats').innerHTML=SHOW.map(c=>`<img class="flat" src="img/${c.img}" alt="" loading="lazy">`).join('');
+$('#pills').innerHTML=SHOW.map((c,i)=>`<button type="button" class="pill" aria-label="Show ${c.meta[0][1]}"><span>${i+1}</span></button>`).join('');
 
 /* case drawer: focus stays inside while open; each case has its own link (#case-fnb …) and Back closes it */
 const drawer=$('#drawer'),panel=drawer.querySelector('.panel');let lastFocus=null,openedByClick=false;
@@ -638,7 +655,7 @@ function renderCase(c){const meta=[['Client',c.meta[0][1]],['Role',c.role],['Pla
 function showCase(id){const c=CASES.find(x=>x.id===id);if(!c)return false;if(!drawer.classList.contains('on'))lastFocus=document.activeElement;
   renderCase(c);['main','footer','.dock','.totop','.skip'].forEach(q=>{const n=$(q);n&&(n.inert=true)});drawer.classList.add('on');drawer.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';panel.scrollTop=0;setTimeout(()=>panel.focus(),60);return true}
 function hideCase(){if(!drawer.classList.contains('on'))return;drawer.classList.remove('on');['main','footer','.dock','.totop','.skip'].forEach(q=>{const n=$(q);n&&(n.inert=false)});drawer.setAttribute('aria-hidden','true');document.body.style.overflow='';
-  const back=lastFocus&&document.contains(lastFocus)?lastFocus:document.querySelector('.case .open');back&&back.focus&&back.focus({preventScroll:true})}
+  const back=lastFocus&&document.contains(lastFocus)?lastFocus:document.querySelector('.step.on a');back&&back.focus&&back.focus({preventScroll:true})}
 function openCase(id){if(location.hash!=='#case-'+id){openedByClick=true;location.hash='case-'+id}else showCase(id)}
 function closeCase(go){if(location.hash.startsWith('#case-')){if(openedByClick&&!go){history.back()}else{history.replaceState(null,'',go?'#'+go:location.pathname+location.search);hideCase();if(go)document.getElementById(go).scrollIntoView({behavior:reduce?'auto':'smooth'})}openedByClick=false}else hideCase()}
 function route(){const m=location.hash.match(/^#case-([a-z]+)$/);if(m&&showCase(m[1]))return;hideCase()}
@@ -704,18 +721,14 @@ if(!reduce&&'IntersectionObserver' in window){
 }
 </script>
 <script src="javascript/hero.js"></script>
+<script src="javascript/showcase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
-/* GSAP layer: hero entrance and stacked-card depth. Everything works without it. */
+/* GSAP layer: hero entrance. Everything works without it. */
 if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
+  
   gsap.from('#heroH .w',{yPercent:60,opacity:0,duration:.9,ease:'power3.out',stagger:.05,delay:.1});
   gsap.from('.hero-tag,.hero-ctas',{y:16,opacity:0,duration:.7,ease:'power2.out',stagger:.08,delay:.5});
-  /* each case card shrinks and dims a little as the next one slides over it */
-  const cards=gsap.utils.toArray('.case');
-  cards.forEach((c,i)=>{const next=cards[i+1];if(!next)return;
-    gsap.to(c,{scale:.94,ease:'none',scrollTrigger:{trigger:next,start:'top bottom',end:()=>'top '+(parseFloat(getComputedStyle(next).top)||0),scrub:true}})});
 }
 </script>
 </body>

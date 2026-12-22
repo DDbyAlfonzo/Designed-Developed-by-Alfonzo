@@ -69,12 +69,12 @@
   const cards = [...hand.children].map((el) => ({ el, face: el.firstElementChild, x: 0, y: 0, r: 0, s: 1, f: 180, tx: 0, ty: 0, vx: 0, vy: 0, vr: 0, vs: 0, vf: 0, wait: 0, home: false }));
   const touch = matchMedia("(hover: none)").matches;
   let order = cards.slice();
-  let active = null, cw = 0, step = 0, fromY = -300;
+  let active = null, handY = 0, cw = 0, step = 0, fromY = -300;
   const MID = (cards.length - 1) / 2;
   const slot = (c) => order.indexOf(c);
 
   function sizeHand() {
-    cw = cards[0].el.offsetWidth;
+    cw = cards[0].el.offsetWidth; handY = hand.offsetTop;
     step = Math.min(cw * 0.66, (hand.clientWidth - cw * 1.12) / (cards.length - 1));
   }
 
@@ -89,7 +89,15 @@
       if (c === active) { y -= cw * 0.2 * m; r *= 1 - 0.85 * m; s = 1 + 0.1 * m; x *= tight ? 0.8 : 1; }
       else { const d = i - a; x += Math.sign(d) * cw * (tight ? 0.2 : 0.26) * m * Math.exp(-(Math.abs(d) - 1) * 0.55); }
     } else if (!paused() && !calm) y += Math.sin(t * 1.3 - i * 0.75) * cw * 0.012;
-    return { x, y, r, s };
+    /* scrolling: the fan folds into one deck where the first project will appear (see showcase.js) */
+    const D = window.DBA, g = D ? D.gather : 0;
+    if (g > 0) {
+      const k = clamp(g * 1.5 - i * 0.07, 0, 1), e = k * k * (3 - 2 * k), up = Math.sin(e * Math.PI) * cw * 0.12;
+      x += (D.x - hand.clientWidth / 2 - x) * e; y += (D.y - handY - 34 - cw * 0.71 - y) * e - up;
+      r += (5.7 - r) * e; s += (D.h / (cw * 1.42) - s) * e;
+      return { x, y, r, s, f: 180 * clamp(e * 1.6 - 0.35, 0, 1) };
+    }
+    return { x, y, r, s, f: 0 };
   }
 
   const render = (c) => {
@@ -102,6 +110,7 @@
   let auto = false, turn = 0, idle = 3.4;
   const busy = () => { auto = false; idle = touch ? 6 : 2.6; };
   function rhythm(dt) {
+    if (window.DBA && window.DBA.gather > 0) { if (active) { held = false; choose(null); } return; }
     if (calm || shuffling || paused() || held || document.querySelector("#drawer.on")) return;
     idle -= dt;
     if (idle > 0) return;
@@ -121,12 +130,13 @@
     cards.forEach((c) => {
       if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) { c.home = true; c.el.style.opacity = 1; } }
       const g = c.home ? aim(c, t) : { x: 0, y: fromY, r: 0, s: 0.35 };
-      const K = auto ? 34 : 120, D = auto ? 10.5 : 15;
+      const near = window.DBA && window.DBA.gather > 0;
+      const K = near ? 260 : auto ? 34 : 120, D = near ? 32 : auto ? 10.5 : 15;
       c.vx += ((g.x - c.x) * K - c.vx * D) * dt; c.x += c.vx * dt;
       c.vy += ((g.y - c.y) * K - c.vy * D) * dt; c.y += c.vy * dt;
       c.vr += ((g.r - c.r) * K - c.vr * D) * dt; c.r += c.vr * dt;
       c.vs += ((g.s - c.s) * K - c.vs * D) * dt; c.s += c.vs * dt;
-      c.vf += (((c.home ? 0 : 180) - c.f) * 46 - c.vf * 11) * dt; c.f += c.vf * dt;
+      c.vf += (((c.home ? g.f : 180) - c.f) * (near ? 200 : 46) - c.vf * (near ? 28 : 11)) * dt; c.f += c.vf * dt;
       /* a picked card tilts towards the cursor */
       const lean = held && c === active ? tilt : flat, ease = 1 - Math.exp(-dt * 9);
       c.tx += (lean.x * 13 - c.tx) * ease; c.ty += (lean.y * -10 - c.ty) * ease;
@@ -332,13 +342,13 @@
       skip = !skip;
       if (!paused() && (ptr.on || waves.length || skip)) drawField(now / 1000, dt);
       moveHand(dt, now / 1000);
-      if (draw) draw(dt, now / 1000);
+      if (draw && !hero.classList.contains("past")) draw(dt, now / 1000);
     }
     requestAnimationFrame(tick);
   }
 
   const resize = () => { sizeField(); sizeHand(); if (calm) { drawField(0, 0); still(); } };
-  const still = () => cards.forEach((c) => { Object.assign(c, aim(c, 0), { f: 0 }); render(c); });
+  const still = () => cards.forEach((c) => { Object.assign(c, aim(c, 0)); render(c); });
   resize();
   stack();
   if (!calm) deal(1.1);
@@ -346,6 +356,7 @@
   addEventListener("resize", resize);
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; }).observe(hero);
   if (!calm) requestAnimationFrame(tick);
+  else addEventListener("scroll", still, { passive: true });
 
   const s = document.createElement("script");
   s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
