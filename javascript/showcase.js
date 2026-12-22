@@ -243,6 +243,7 @@
     /* compile and upload while nobody is looking, so the first scroll doesn't stutter */
     fit(); scenes.forEach((s, i) => { if (i < scenes.length - 1) render(i, 0.5, 0.5, 0); });
     show.classList.add("gl");
+    canvas.addEventListener("webglcontextlost", () => { render = null; show.classList.remove("gl"); });
   }
 
   /* ---------- scroll ---------- */
@@ -291,6 +292,7 @@
   requestAnimationFrame(frame);
   /* pictures can't be used as textures when the page is opened straight from a folder, so that shows the flat screens */
   if (location.protocol === "file:" && !window.DBA_INLINE) return;
-  const go = () => { if (window.THREE) build(); else setTimeout(go, 120); };
+  let tries = 0;
+  const go = () => { if (window.THREE) build(); else if (tries++ < 160) setTimeout(go, 120); };
   go();
 })();

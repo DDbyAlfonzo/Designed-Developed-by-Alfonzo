@@ -30,3 +30,26 @@ test.describe("homepage smoke test", () => {
     expect(await page.content()).toContain("formspree.io/f/mqewzllv");
   });
 });
+
+test.describe("project showcase", () => {
+  test("scrolling moves from the hero into the projects and back", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.click(".hero-ctas .ghost");
+    await expect(page.locator(".step.on h3")).toContainText("Selling a car");
+    await page.click(".pill:nth-child(5)");
+    await expect(page.locator(".step.on h3")).toContainText("Tax reporting", { timeout: 10000 });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(page.locator("#show")).not.toHaveClass(/\bon\b/);
+  });
+
+  test("every link on the page goes somewhere", async ({ page }) => {
+    await page.goto("/");
+    const dead = await page.evaluate(() =>
+      [...document.querySelectorAll('a[href^="#"]')]
+        .map((a) => a.getAttribute("href"))
+        .filter((h) => h.length > 1 && !h.startsWith("#case-") && !document.getElementById(h.slice(1))),
+    );
+    expect(dead).toEqual([]);
+  });
+});

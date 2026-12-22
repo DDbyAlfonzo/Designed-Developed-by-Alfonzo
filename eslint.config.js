@@ -1,6 +1,7 @@
 const globals = require("globals");
 
 module.exports = [
+  { ignores: ["javascript/vendor/**"] },
   {
     files: ["javascript/**/*.js"],
     languageOptions: {

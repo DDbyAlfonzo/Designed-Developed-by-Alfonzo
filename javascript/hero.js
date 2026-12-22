@@ -191,6 +191,8 @@
     };
     draw(0, 0);
     hero.classList.add("live");
+    /* if the phone reclaims the graphics memory, fall back to the picture */
+    canvas.addEventListener("webglcontextlost", () => { draw = null; hero.classList.remove("live"); });
   }
 
   /* ---------- one loop for all three ---------- */
@@ -229,7 +231,7 @@
   if (!calm) requestAnimationFrame(tick);
 
   const s = document.createElement("script");
-  s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  s.src = "javascript/vendor/three-r128.min.js";
   s.onload = buildBadge;
   document.head.append(s);
 })();

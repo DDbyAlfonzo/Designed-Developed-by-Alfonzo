@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DDbyAlfonzo | Web Design, UX/UI & Branding in South Africa</title>
 <meta name="description" content="DDbyAlfonzo designs and develops websites, apps and brands for growing businesses. UX/UI, web development, branding and motion from Johannesburg.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src https://formspree.io; form-action https://formspree.io; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src https://formspree.io; form-action https://formspree.io; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0B0A0A">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DDbyAlfonzo · Design and development for growing businesses">
 <meta property="og:description" content="UX/UI design, websites, apps and branding, designed and built by Alfonzo Louw in Johannesburg.">
-<meta property="og:image" content="https://www.ddbyalfonzo.co.za/img/og.jpg">
+<meta property="og:image" content="https://www.ddbyalfonzo.co.za/img/og.jpg?v=2">
 <meta property="og:url" content="https://www.ddbyalfonzo.co.za/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico?v=3" sizes="48x48">
@@ -99,6 +99,7 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 @media (hover:none){.bdg .tip{display:none}}
 /* "grow" grows */
 .gr{display:inline-block;transform-origin:50% 85%;transition:transform .5s cubic-bezier(.34,1.8,.5,1)}
+html:not(.js) .flow{height:auto}
 .js .gr{animation:grow 1s cubic-bezier(.34,1.7,.5,1) calc(.8s + var(--n)*.11s) backwards}
 @keyframes grow{from{transform:scale(0) rotate(-14deg)}}
 .hero h1 em:hover .gr{transform:translateY(calc(var(--n)*-.05em)) scale(calc(1.04 + var(--n)*.09))}
@@ -111,12 +112,13 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .show h2{position:absolute;left:clamp(16px,5.4vw,96px);top:clamp(96px,13vh,132px);font:700 clamp(18px,1.6vw,24px)/1.2 var(--sans);color:#F1DFDB;opacity:0;transition:opacity .5s}
 .show.on h2{opacity:1}
 .show-txt{position:absolute;left:clamp(16px,5.4vw,96px);bottom:clamp(104px,15vh,150px);width:min(35vw,560px);display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,2vw,32px);align-items:end}
-.pills{display:grid;gap:6px}
-.pill{--p:0;position:relative;width:44px;height:26px;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:none;color:#C9B9B6;font:600 13px/1 var(--sans);overflow:hidden;cursor:pointer;pointer-events:auto;transition:height .45s var(--e),color .3s,border-color .3s}
-.pill::before{content:"";position:absolute;inset:0;background:var(--red);transform:scaleX(var(--p));transform-origin:0 50%;opacity:0;transition:opacity .3s}
-.pill.on{height:44px;color:#fff;border-color:rgba(243,201,131,.6)}
-.pill.on::before{opacity:1}
-.pill span{position:relative}
+.pills{display:grid}
+.pill{--p:0;width:48px;height:44px;padding:0;border:0;background:none;color:#D6C7C4;font:600 13px/1 var(--sans);display:grid;place-items:center;cursor:pointer;pointer-events:auto}
+.pill span{position:relative;display:grid;place-items:center;width:44px;height:28px;border:1px solid rgba(255,255,255,.3);border-radius:999px;overflow:hidden;transition:height .45s var(--e),width .45s var(--e),border-color .3s}
+.pill:hover span{border-color:var(--gold);color:#fff}
+.pill span::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:scaleX(var(--p));transform-origin:0 50%;opacity:0;transition:opacity .3s}
+.pill.on span{height:42px;color:#fff;border-color:rgba(243,201,131,.7);isolation:isolate}
+.pill.on span::before{opacity:1}
 .steps{position:relative;display:grid}
 .step{grid-area:1/1;align-self:end;visibility:hidden;opacity:0;filter:blur(8px);transform:translateY(22px);transition:opacity .4s,filter .4s,transform .55s var(--e),visibility 0s .4s}
 .step.on{visibility:visible;opacity:1;filter:none;transform:none;transition-delay:.08s,.08s,.08s,0s}
@@ -144,8 +146,7 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
   .show h2{left:0;right:0;top:84px;text-align:center;font-size:17px}
   .show-txt{left:16px;right:16px;width:auto;bottom:92px;grid-template-columns:1fr;gap:14px}
   .pills{grid-auto-flow:column;justify-content:start}
-  .pill{width:34px;height:30px;transition:width .45s var(--e),color .3s}.pill.on{width:64px;height:30px}
-  .pill::after{content:"";position:absolute;inset:-8px 0}
+  .pill{width:44px}.pill span{width:36px;height:32px}.pill.on{width:72px}.pill.on span{width:66px;height:32px}
   .step h3{margin:4px 0 8px;font-size:clamp(25px,7vw,32px)}
   .step p{margin-bottom:12px;font-size:15.5px;line-height:1.42}
   .chips{display:none}
@@ -362,6 +363,7 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
   *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
   .js .rv.pre{transform:none;opacity:1}
 }
+.fgrid a{min-height:44px;display:flex;align-items:center}.totop{min-height:44px}footer a[href="privacy.html"],footer a[href="terms.html"]{display:inline-flex;align-items:center;min-height:44px}
 </style>
 </head>
 <body>
@@ -691,7 +693,7 @@ if(!reduce&&'IntersectionObserver' in window){
 </script>
 <script src="javascript/hero.js"></script>
 <script src="javascript/showcase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="javascript/vendor/gsap-3.12.5.min.js"></script>
 <script>
 /* GSAP layer: hero entrance. Everything works without it. */
 if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
