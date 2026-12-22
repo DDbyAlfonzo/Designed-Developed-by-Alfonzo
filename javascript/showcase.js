@@ -1,5 +1,5 @@
 /* DDbyAlfonzo project showcase: the hero stays pinned while you scroll.
-   The hand of cards gathers into one deck, the deck breaks into diamonds, and the diamonds rebuild as a phone or laptop
+   The badge lifts out of the headline, grows, breaks into diamonds, and the diamonds rebuild as a phone or laptop
    showing each project. Everything is driven by scroll position, so it runs backwards too.
    Without WebGL the same steps show flat framed screens instead. */
 (() => {
@@ -7,21 +7,30 @@
   if (!flow) return;
   const hero = flow.querySelector(".hero"), show = document.getElementById("show"), canvas = document.getElementById("showGL");
   const steps = [...show.querySelectorAll(".step")], pills = [...show.querySelectorAll(".pill")], chips = [...show.querySelectorAll(".chips")], flats = [...show.querySelectorAll(".flat")];
-  const copy = hero.querySelector(".hero-copy"), hand = document.getElementById("hand"), work = document.getElementById("work");
+  const copy = hero.querySelector(".hero-copy"), slot = hero.querySelector(".bdg"), work = document.getElementById("work");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const N = steps.length, IN = 1.1, STEP = 0.95, OUT = 0.6; /* lengths in screens */
-  const state = (window.DBA = { gather: 0, x: 0, y: 0, h: 0 });
+  const state = { x: 0, y: 0, h: 0, sx: 0, sy: 0, sh: 1, lift: 0 };
   let W = 0, H = 0, tall = false, step = -1, shown = null;
 
+  const SIZE = { phone: [4.5, 7.6], desk: [9.7, 6.9], both: [10.5, 7.3] }; /* room each device needs, in its own units */
+
   function size() {
-    W = hero.clientWidth; H = hero.clientHeight; tall = W / H < 0.95;
+    W = hero.clientWidth; H = hero.clientHeight; tall = matchMedia("(max-width:760px),(max-aspect-ratio:95/100)").matches;
     flow.style.height = `${(1 + IN + STEP * N + OUT) * H}px`;
     work.style.top = `${(IN + 0.06) * H}px`; work.style.height = `${STEP * N * H}px`;
-    /* device centre, shared with the cards so the deck lands exactly on it */
-    state.x = tall ? W / 2 : W * 0.725; state.y = tall ? H * 0.355 : H * 0.46; state.h = H * (tall ? 0.38 : 0.56);
-    show.style.setProperty("--dx", `${state.x}px`); show.style.setProperty("--dy", `${state.y}px`); show.style.setProperty("--u", `${H / 100}px`);
+    /* the free space for a device, measured so it can never touch the heading, the text or the step numbers */
+    const o = hero.getBoundingClientRect(), txt = show.querySelector(".show-txt").getBoundingClientRect(), head = show.querySelector("h2").getBoundingClientRect(), bar = document.querySelector(".dock");
+    const x0 = tall ? 14 : txt.right - o.left + 26, x1 = W - (tall ? 14 : 36);
+    const y0 = tall ? head.bottom - o.top + 14 : 84, y1 = tall ? txt.top - o.top - 16 : H - (bar ? bar.offsetHeight : 58) - 34;
+    state.x = (x0 + x1) / 2; state.y = (y0 + y1) / 2;
+    state.fit = (w, h) => Math.max(0.05, Math.min((x1 - x0) / w, (y1 - y0) / h)) * (10 / H); /* scale for something w by h units */
+    state.h = Math.min((y1 - y0) * 0.94, (x1 - x0) * 0.94, H * 0.6);
+    show.style.setProperty("--dx", `${state.x}px`); show.style.setProperty("--dy", `${state.y}px`);
+    /* labels are placed in the device's own units, so they keep their distance at every size */
+    chips.forEach((el) => el.style.setProperty("--u", `${(Math.min(state.fit(...SIZE[el.dataset.kind]), 1.08) * H) / 100}px`));
   }
 
   function setStep(i) {
@@ -45,7 +54,7 @@
     { phone: "fnb-phone" },
     { desk: "discovery-desktop", phone: "discovery-phone" },
     { phone: "capitec-phone" },
-    { desk: "huawei-desktop", phone: "huawei-phone" },
+    { desk: "huawei-desktop" },
     { desk: "absa-desktop" },
     { desk: "vikela-desktop" },
   ];
@@ -127,26 +136,23 @@
       return g;
     }
 
-    /* the deck: one card back, the shape the hand gathers into */
-    function deck() {
-      const g = new T.Group(), c = document.createElement("canvas"); c.width = 500; c.height = 710;
-      const x = c.getContext("2d"), t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding;
-      const r = x.createRadialGradient(250, 298, 20, 250, 298, 480); r.addColorStop(0, "#B81A12"); r.addColorStop(1, "#5A0B07");
-      x.fillStyle = r; x.fillRect(0, 0, 500, 710);
-      x.strokeStyle = "rgba(243,201,131,.75)"; x.lineWidth = 3; x.beginPath();
-      const o = 18, q = 26; x.moveTo(o + q, o); x.arcTo(500 - o, o, 500 - o, 710 - o, q); x.arcTo(500 - o, 710 - o, o, 710 - o, q); x.arcTo(o, 710 - o, o, o, q); x.arcTo(o, o, 500 - o, o, q); x.stroke();
-      const im = new Image(); im.onload = () => { x.drawImage(im, 120, 215, 260, 280); t.needsUpdate = true; }; im.src = src("img/logo.webp");
-      const h = 5.6, w = h / 1.42;
-      g.add(face(w, h, 0.31, new T.MeshBasicMaterial({ map: t }), 0));
-      return g;
+    /* the same badge as the headline, lit the same way */
+    function badge(sc) {
+      sc.environment = window.DBA.studio(T, gl);
+      sc.add(new T.AmbientLight(0xffe2c4, 0.35));
+      const key = new T.PointLight(0xffe6c4, 0.75); key.position.set(4, 5, D); sc.add(key);
+      return window.DBA.makeBadge(T);
     }
 
-    const scenes = [{ deck: true }, ...SCENES].map((d) => {
+    const scenes = [{ badge: true }, ...SCENES].map((d) => {
       const sc = new T.Scene(), rig = new T.Group(); sc.add(rig);
-      if (d.deck) { rig.add(deck()); return { sc, rig, kind: "deck" }; }
+      if (d.badge) { rig.add(badge(sc)); return { sc, rig, kind: "badge" }; }
       if (d.desk) {
         const l = laptop(d.desk); rig.add(l);
-        if (d.phone) { const p = phone(d.phone); p.scale.setScalar(0.56); p.position.set(3.1, -1.35, 3.1); p.rotation.y = -0.12; rig.add(p); }
+        if (d.phone) {
+          /* the base ends at z 4.2; the phone stands in front of it, on the same surface */
+          const p = phone(d.phone), k = 0.47; p.scale.setScalar(k); p.position.set(3.5, -2.26 + 3.25 * k, 4.75); p.rotation.y = -0.1; rig.add(p);
+        }
         return { sc, rig, kind: d.phone ? "both" : "desk" };
       }
       rig.add(phone(d.phone)); return { sc, rig, kind: "phone" };
@@ -205,16 +211,22 @@
     function pose(s, local, now) {
       const u = 10 / H, x = (state.x - W / 2) * u, y = (H / 2 - state.y) * u, r = s.rig, turn = calm ? 0 : local, sway = calm ? 0 : Math.sin(now * 0.7) * 0.05;
       r.position.set(x, y + (calm ? 0 : Math.sin(now * 0.9) * 0.05), 0);
-      if (s.kind === "deck") { r.position.y = y; r.scale.setScalar(state.h / H * 10 / 5.6); r.rotation.set(0, -turn * 0.7, -0.1); return; }
-      const wide = (W / H) * 10;
+      if (s.kind === "badge") {
+        /* from its place in the headline to the middle of the stage, with one full turn on the way */
+        const e = calm ? 1 : state.lift, sx = (state.sx - W / 2) * u, sy = (H / 2 - state.sy) * u;
+        r.position.set(sx + (x - sx) * e, sy + (y - sy) * e - Math.sin(e * Math.PI) * 0.5, 0);
+        r.scale.setScalar(((state.sh + (state.h - state.sh) * e) * u) / 2);
+        r.rotation.set(window.DBA.rx * (1 - e) + 0.08 * e, window.DBA.ry * (1 - e) + Math.PI * 2 * e - 0.3 * e, 0);
+        return;
+      }
       if (s.kind === "phone") {
-        r.scale.setScalar(tall ? 0.62 : 1.04);
-        r.rotation.set(0.12 + look.y * 0.2, -0.52 + turn * 0.34 + look.x * 0.4 + sway, -0.13 + turn * 0.05);
+        r.scale.setScalar(Math.min(state.fit(...SIZE.phone), 1.06));
+        r.rotation.set(0.12 + look.y * 0.16, -0.5 + turn * 0.3 + look.x * 0.3 + sway, -0.12 + turn * 0.05);
       } else {
-        const both = s.kind === "both";
-        r.scale.setScalar(Math.min(tall ? (wide * 0.8) / 8 : (wide * 0.45) / 8, 1.06));
-        if (both) r.position.x -= tall ? 0.05 : 0.35;
-        r.rotation.set(0.15 + look.y * 0.14, -0.42 + turn * 0.3 + look.x * 0.3 + sway * 0.6, 0.02);
+        const both = s.kind === "both", k = Math.min(both ? state.fit(...SIZE.both) : state.fit(...SIZE.desk), 1.12);
+        r.scale.setScalar(k);
+        r.position.x += (both ? 0.1 : 0.45) * k; r.position.y += (both ? 0.45 : 0.1) * k;
+        r.rotation.set(0.14 + look.y * 0.1, -0.4 + turn * 0.26 + look.x * 0.22 + sway * 0.6, 0.015);
       }
     }
 
@@ -242,18 +254,21 @@
     look.x += (look.tx - look.x) * 0.06; look.y += (look.ty - look.y) * 0.06;
 
     const g = clamp(p / IN), q = (p - IN) / STEP;
-    state.gather = smooth(0.02, 0.5, g);
+    state.lift = smooth(0.01, 0.54, g);
+    if (g === 0) {
+      const b = slot.getBoundingClientRect(), o = hero.getBoundingClientRect();
+      state.sx = b.left - o.left + b.width / 2; state.sy = b.top - o.top + b.height / 2; state.sh = parseFloat(getComputedStyle(slot).fontSize) * 1.282;
+    }
     const fade = smooth(0.05, 0.36, g);
     copy.style.opacity = (1 - fade).toFixed(3);
     copy.style.transform = fade ? `translateY(${(-fade * 60).toFixed(1)}px)` : "";
     copy.style.filter = fade > 0 && fade < 1 && !calm ? `blur(${(fade * 8).toFixed(1)}px)` : "";
     const on = g > 0.36;
-    if (on !== shown) { shown = on; show.classList.toggle("on", on); copy.inert = hand.inert = on; show.inert = !on; hero.classList.toggle("past", on); }
+    if (on !== shown) { shown = on; show.classList.toggle("on", on); copy.inert = on; show.inert = !on; hero.classList.toggle("past", on); }
 
-    /* the drawn deck takes over from the real cards once they have landed */
-    const swap = smooth(0.5, 0.58, g);
-    canvas.style.opacity = swap; hand.style.opacity = g > 0.58 ? 0 : 1;
-    hand.style.visibility = g > 0.6 ? "hidden" : "";
+    /* the big badge takes over from the one in the headline as soon as you scroll */
+    const swap = render && g > 0 && (!calm || g > 0.36) ? 1 : 0;
+    canvas.style.opacity = swap; hero.classList.toggle("lift", !!swap);
 
     let i = 0, t = 0, local = 0;
     if (q < 0) { t = smooth(0.6, 1, g); local = clamp((g - 0.58) / 0.42); if (t >= 1) { i = 1; t = 0; local = 0; } }
@@ -272,6 +287,7 @@
 
   size();
   addEventListener("resize", size);
+  if (document.fonts) document.fonts.ready.then(size);
   requestAnimationFrame(frame);
   /* pictures can't be used as textures when the page is opened straight from a folder, so that shows the flat screens */
   if (location.protocol === "file:" && !window.DBA_INLINE) return;

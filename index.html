@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
 <style>
-/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and a dealt hand of project cards, a pinned scroll showcase where the cards dissolve into phones and laptops, a light sheet, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
+/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and a badge that carries you into the work, a pinned scroll showcase where the badge dissolves into phones and laptops, a light sheet, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
 :root{
   color-scheme:light;
   --ink:#0B0A0A;        /* near-black bands */
@@ -82,7 +82,7 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,6,5,.35),rgba(11,6,5,.62));opacity:0;transition:opacity .6s}
 .hero.past::before{opacity:1}
 .hero-copy{position:relative;z-index:3;display:grid;justify-items:center;width:100%;margin-block:auto;padding:clamp(18px,3.4vh,40px) max(16px,env(safe-area-inset-right,0px)) clamp(26px,4.4vh,48px) max(16px,env(safe-area-inset-left,0px))}
-.hero h1{font:700 clamp(42px,min(6.1vw,11vh),100px)/1.1 var(--sans);letter-spacing:-.035em;text-wrap:balance}
+.hero h1{font:700 clamp(44px,min(7.3vw,16vh),138px)/1.08 var(--sans);letter-spacing:-.035em;text-wrap:balance}
 .hero h1 .w{display:inline-block}
 .hero h1 .nb{white-space:nowrap}
 .hero h1 em{padding-right:.05em}
@@ -92,6 +92,7 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .bdg canvas{width:3.9em;height:3.9em}
 .bdg img{height:1.28em;width:auto;max-width:none}
 .live .bdg img{display:none}
+.lift .bdg canvas,.lift .bdg .tip{visibility:hidden}
 #badgeTap{position:absolute;inset:-.18em 0;padding:0;border:0;border-radius:40%;background:none;cursor:pointer}
 .bdg .tip{position:absolute;left:.36em;top:calc(100% + .3em);translate:0 -6px;padding:9px 12px;border-radius:10px;background:var(--cream);color:var(--text);font:700 14px/1 var(--sans);letter-spacing:0;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,translate .35s var(--e)}
 #badgeTap:hover+.tip,#badgeTap:focus-visible+.tip{opacity:1;translate:0 0}
@@ -103,32 +104,10 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .hero h1 em:hover .gr{transform:translateY(calc(var(--n)*-.05em)) scale(calc(1.04 + var(--n)*.09))}
 .hero-tag{margin:clamp(16px,2.6vh,26px) 0 0;padding:9px 18px;border-radius:999px;background:rgba(11,5,4,.72);border:1px solid rgba(243,201,131,.34);font:600 16px/1.2 var(--sans);color:#FFEDE8}
 .hero-copy .hero-ctas{margin-top:clamp(18px,3.2vh,32px)}
-/* the hand: projects as a fan of cards tucked behind the next section; javascript/hero.js deals and moves them */
-.hand{--cw:min(300px,17.5vw,27vh);position:relative;z-index:2;width:100%;height:calc(var(--cw)*1.32 + 34px);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.pc{position:absolute;left:50%;top:34px;width:var(--cw);height:calc(var(--cw)*1.42);margin-left:calc(var(--cw)/-2);color:var(--text);text-align:left;text-decoration:none;perspective:1100px;will-change:transform;cursor:pointer}
-.pc-in{position:absolute;inset:0;transform-style:preserve-3d;border-radius:20px}
-.pc-f,.pc-b{position:absolute;inset:0;border-radius:20px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 16px 34px rgba(0,0,0,.42)}
-.pc-f{display:flex;flex-direction:column;padding:8px;background:var(--bg)}
-.pc-f b{padding:7px 8px 0;font:700 clamp(15px,calc(var(--cw)*.078),20px)/1.15 var(--sans);letter-spacing:-.01em;white-space:nowrap}
-.pc-f i{padding:1px 8px 9px;font:italic 700 clamp(13px,calc(var(--cw)*.062),16px)/1.2 var(--serif);color:#5B4A4B}
-.pc-f img{flex:1;min-height:0;width:100%;object-fit:cover;object-position:var(--op,50% 50%);border-radius:13px;pointer-events:none}
-.pc-go{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;scale:0;transition:scale .4s cubic-bezier(.34,1.56,.64,1)}
-.pc.on .pc-go{scale:1}
-.hand.idle .pc-go{scale:0}
-@media (hover:none){.hand.idle .pc.on .pc-go{scale:1}}
-/* light that slides over a picked card as it tilts towards the cursor */
-.pc-f::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--lx,50%) var(--ly,30%),rgba(255,255,255,.5),rgba(255,226,170,.16) 28%,transparent 56%);mix-blend-mode:soft-light;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
-.hand:not(.idle) .pc.on .pc-f::after{opacity:1}
-.pc-go svg{width:17px;height:17px}
-.pc-b{transform:rotateY(180deg);display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#B81A12,#5A0B07)}
-.pc-b::before{content:"";position:absolute;inset:9px;border:1.5px solid var(--gold);border-radius:13px;opacity:.75}
-.pc-b img{width:52%}
-.pc:focus-visible{outline:0}
-.pc:focus-visible .pc-f{box-shadow:0 0 0 3px var(--gold),0 16px 34px rgba(0,0,0,.42)}
 /* the showcase: devices drawn on the canvas, words and chips on top */
 .show{position:absolute;inset:0;z-index:4;text-align:left;visibility:hidden;pointer-events:none}
 .show.on{visibility:visible}
-.show canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.show canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;visibility:visible}
 .show h2{position:absolute;left:clamp(16px,5.4vw,96px);top:clamp(96px,13vh,132px);font:700 clamp(18px,1.6vw,24px)/1.2 var(--sans);color:#F1DFDB;opacity:0;transition:opacity .5s}
 .show.on h2{opacity:1}
 .show-txt{position:absolute;left:clamp(16px,5.4vw,96px);bottom:clamp(104px,15vh,150px);width:min(35vw,560px);display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,2vw,32px);align-items:end}
@@ -143,7 +122,7 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .step.on{visibility:visible;opacity:1;filter:none;transform:none;transition-delay:.08s,.08s,.08s,0s}
 .show.on .step.on{pointer-events:auto}
 .step i{font:italic 700 clamp(17px,1.4vw,21px)/1.2 var(--serif);color:var(--gold)}
-.step h3{margin:8px 0 12px;font:700 clamp(28px,min(3.5vw,6vh),54px)/1.06 var(--sans);letter-spacing:-.03em}
+.step h3{margin:8px 0 12px;font:700 clamp(28px,min(3.15vw,6vh),54px)/1.06 var(--sans);letter-spacing:-.03em}
 .step p{margin:0 0 20px;max-width:44ch;color:#DCCBC7;font-size:17px;line-height:1.5}
 .step a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font:700 16px/1 var(--sans);transition:background .2s,border-color .2s}
 .step a:hover{background:rgba(255,255,255,.08);border-color:var(--gold)}
@@ -159,7 +138,9 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .flat{position:absolute;left:var(--dx);top:var(--dy);translate:-50% -50%;max-width:46vw;max-height:60vh;border-radius:22px;border:6px solid #1b1514;opacity:0;transition:opacity .4s}
 .gl .flat{display:none}
 .show.on .flat.on{opacity:1}
+@media (max-height:780px){.chips:not([data-kind="phone"]) span:first-child{display:none}}
 @media (max-width:760px),(max-aspect-ratio:95/100){
+  .totop{display:none}
   .show h2{left:0;right:0;top:84px;text-align:center;font-size:17px}
   .show-txt{left:16px;right:16px;width:auto;bottom:92px;grid-template-columns:1fr;gap:14px}
   .pills{grid-auto-flow:column;justify-content:start}
@@ -171,15 +152,9 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
   .flat{max-width:80vw;max-height:40vh}
 }
 @media (min-width:761px) and (max-aspect-ratio:95/100){.show h2{top:100px;font-size:21px}.show-txt{left:48px;right:48px;bottom:120px}.step h3{font-size:44px}.step p{font-size:18px;max-width:56ch}}
-@media (max-width:1000px){
-  .hero-copy{padding-top:56px;padding-bottom:64px}
-  .hand{--cw:min(30vw,270px)}
-}
 @media (max-width:760px){
-  .hero-copy{margin-block:0;padding-top:32px;padding-bottom:36px}
-  .hero h1{font-size:clamp(40px,12.2vw,72px);line-height:1.08}
+  .hero h1{font-size:clamp(42px,13.4vw,84px);line-height:1.08}
   #dots{height:560px}
-  .hand{--cw:min(47vw,230px)}
   .hero-tag{font-size:14.5px;padding-inline:15px}
 }
 @keyframes marquee{to{transform:translateX(-50%)}}
@@ -410,15 +385,14 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
     <canvas id="dots" aria-hidden="true"></canvas>
     <a class="logo" href="#top" aria-label="DDbyAlfonzo home"><img src="img/logo.webp" alt="" width="160" height="172">DDbyAlfonzo</a>
     <div class="hero-copy">
-      <h1 id="heroH"><span class="w">I</span> <em class="s w">design</em> <span class="w">&amp;</span> <span class="w">build</span> <span class="w">products</span> <span class="w">that</span> <span class="w">help</span> <span class="w">businesses</span> <span class="nb"><span class="bdg"><img src="img/logo.webp" alt=""><canvas id="badge3d" aria-hidden="true"></canvas><button type="button" id="badgeTap" aria-label="Shuffle the project cards"></button><span class="tip" aria-hidden="true">Shuffle the cards</span></span><em class="s"><span class="sr-only">grow</span><span aria-hidden="true"><span class="gr" style="--n:0">g</span><span class="gr" style="--n:1">r</span><span class="gr" style="--n:2">o</span><span class="gr" style="--n:3">w</span></span></em></span></h1>
+      <h1 id="heroH"><span class="w">I</span> <em class="s w">design</em> <span class="w">&amp;</span> <span class="w">build</span> <span class="w">products</span> <span class="w">that</span> <span class="w">help</span> <span class="w">businesses</span> <span class="nb"><span class="bdg"><img src="img/logo.webp" alt=""><canvas id="badge3d" aria-hidden="true"></canvas><button type="button" id="badgeTap" aria-label="Spin the badge"></button><span class="tip" aria-hidden="true">Give it a spin</span></span><em class="s"><span class="sr-only">grow</span><span aria-hidden="true"><span class="gr" style="--n:0">g</span><span class="gr" style="--n:1">r</span><span class="gr" style="--n:2">o</span><span class="gr" style="--n:3">w</span></span></em></span></h1>
       <p class="hero-tag">UX/UI design + development, under one roof</p>
       <div class="hero-ctas"><a class="btn" href="#contact">Let's talk <svg><use href="#i-arrow"/></svg></a><a class="ghost" href="#work">See the work</a></div>
     </div>
-    <div class="hand" id="hand" role="group" aria-label="Recent projects"></div>
     <div class="show" id="show">
       <canvas id="showGL" aria-hidden="true"></canvas>
       <div id="flats" aria-hidden="true"></div>
-      <div aria-hidden="true"><div class="chips"><span style="--x:-27;--y:-17">~700k<small>cars in FNB’s digital garage</small></span><span style="--x:25;--y:14">Licence renewal<small>in the same app</small></span></div><div class="chips"><span style="--x:-36;--y:-30">Vitality<small>website redesign</small></span><span style="--x:2;--y:33">Phone and desktop<small>one clear story</small></span></div><div class="chips"><span style="--x:-25;--y:-15">Close, refer or escalate<small>every request</small></span><span style="--x:24;--y:12">Bank-owned<small>and secure</small></span></div><div class="chips"><span style="--x:-36;--y:-30">Live location<small>people and vehicles</small></span><span style="--x:2;--y:33">Time in each zone<small>across the mine</small></span></div><div class="chips"><span style="--x:-36;--y:-30">FATCA and CRS<small>reports automated</small></span><span style="--x:28;--y:31">Client data<small>classified in one place</small></span></div><div class="chips"><span style="--x:-36;--y:-30">Live activity<small>on every safe</small></span><span style="--x:28;--y:31">Cash counts<small>and printed receipts</small></span></div></div>
+      <div aria-hidden="true"><div class="chips" data-kind="phone"><span style="--x:-27;--y:-17">~700k<small>cars in FNB’s digital garage</small></span><span style="--x:25;--y:14">Licence renewal<small>in the same app</small></span></div><div class="chips" data-kind="both"><span style="--x:-30;--y:-37">Vitality<small>website redesign</small></span><span style="--x:-20;--y:31">Phone and desktop<small>one clear story</small></span></div><div class="chips" data-kind="phone"><span style="--x:-25;--y:-15">Close, refer or escalate<small>every request</small></span><span style="--x:24;--y:12">Bank-owned<small>and secure</small></span></div><div class="chips" data-kind="desk"><span style="--x:-26;--y:-33.5">Live location<small>people and vehicles</small></span><span style="--x:21;--y:34">Time in each zone<small>across the mine</small></span></div><div class="chips" data-kind="desk"><span style="--x:-26;--y:-33.5">FATCA and CRS<small>reports automated</small></span><span style="--x:21;--y:34">Client data<small>classified in one place</small></span></div><div class="chips" data-kind="desk"><span style="--x:-26;--y:-33.5">Live activity<small>on every safe</small></span><span style="--x:21;--y:34">Cash counts<small>and printed receipts</small></span></div></div>
       <h2>Proven work in <em class="s">every</em> industry</h2>
       <div class="show-txt"><div class="pills" id="pills"></div><div class="steps" id="steps"></div></div>
     </div>
@@ -620,11 +594,6 @@ const CASES=[
   result:'One accessible portal for every smart safe task, handed over with annotated specs so the build matched the design.'}
 ];
 const arrow='<svg><use href="#i-arrow"/></svg>';
-
-/* the hand of project cards: [case id, name, image, crop] */
-const HAND=[['discovery','Discovery','mobile','50% 0'],['capitec','Capitec','capitec2','36% 50%'],['fnb','FNB','fnb-app','50% 0'],['flowlo','FlowLo','flowlo','1% 50%'],['huawei','Huawei','huawei','63% 50%'],['absa','Absa','absa','52% 50%'],['vikela','Vikela Tech','vikelaweb','62% 50%']];
-$('#hand').innerHTML=HAND.map(([id,n,img,op])=>{const c=CASES.find(x=>x.id===id),own=!c;
-  return `<a class="pc" href="${own?'#products':'#case-'+id}"${own?'':` data-case="${id}"`} aria-label="${n}, ${own?'my own product':c.ind+' case study'}" style="--bg:${own?'#D9F5EA':c.bg};--op:${op}" draggable="false"><span class="pc-in"><span class="pc-f"><b>${n}</b><i>${own?'Own product':c.ind}</i><img src="img/${img}.webp" alt="" draggable="false"><span class="pc-go">${arrow}</span></span><span class="pc-b"><img src="img/logo.webp" alt="" draggable="false"></span></span></a>`}).join('');
 
 /* client logos */
 const L1=['fnb','absa','capitec','discovery','deloitte'].map(n=>`<img src="img/logos/${n}.webp" alt="">`);
