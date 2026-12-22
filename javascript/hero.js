@@ -66,7 +66,7 @@
 
   /* ---------- the hand of cards ---------- */
   const hand = document.getElementById("hand");
-  const cards = [...hand.children].map((el) => ({ el, face: el.firstElementChild, x: 0, y: 0, r: 0, s: 1, f: 180, vx: 0, vy: 0, vr: 0, vs: 0, vf: 0, wait: 0, home: false }));
+  const cards = [...hand.children].map((el) => ({ el, face: el.firstElementChild, x: 0, y: 0, r: 0, s: 1, f: 180, tx: 0, ty: 0, vx: 0, vy: 0, vr: 0, vs: 0, vf: 0, wait: 0, home: false }));
   const touch = matchMedia("(hover: none)").matches;
   let order = cards.slice();
   let active = null, cw = 0, step = 0, fromY = -300;
@@ -94,15 +94,15 @@
 
   const render = (c) => {
     c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) rotate(${c.r.toFixed(2)}deg) scale(${c.s.toFixed(3)})`;
-    c.face.style.transform = `rotateY(${c.f.toFixed(1)}deg)`;
+    c.face.style.transform = `rotateX(${c.ty.toFixed(1)}deg) rotateY(${(c.f + c.tx).toFixed(1)}deg)`;
   };
-  const stack = () => order.forEach((c, i) => { c.el.style.zIndex = c === active ? 40 : 10 + i; c.el.classList.toggle("on", c === active); });
+  const stack = () => order.forEach((c, i) => { c.el.style.zIndex = c === active ? 40 : 10 + i; c.el.classList.toggle("on", c === active); }) || hand.classList.toggle("idle", auto);
 
   /* idle rhythm: one card rises, rests, settles, a pause, then the next. Any interaction takes over; it resumes a few seconds after */
   let auto = false, turn = 0, idle = 3.4;
   const busy = () => { auto = false; idle = touch ? 6 : 2.6; };
   function rhythm(dt) {
-    if (calm || shuffling || paused() || held) return;
+    if (calm || shuffling || paused() || held || document.querySelector("#drawer.on")) return;
     idle -= dt;
     if (idle > 0) return;
     auto = true;
@@ -113,7 +113,8 @@
     idle = touch ? 3.6 : 2.3;
   }
   let held = false;
-  function choose(c) { if (c === active) return; active = c; stack(); if (calm) still(); }
+  const flat = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
+  function choose(c) { if (c === active) { hand.classList.toggle("idle", auto); return; } active = c; stack(); if (calm) still(); }
 
   function moveHand(dt, t) {
     rhythm(dt);
@@ -126,6 +127,9 @@
       c.vr += ((g.r - c.r) * K - c.vr * D) * dt; c.r += c.vr * dt;
       c.vs += ((g.s - c.s) * K - c.vs * D) * dt; c.s += c.vs * dt;
       c.vf += (((c.home ? 0 : 180) - c.f) * 46 - c.vf * 11) * dt; c.f += c.vf * dt;
+      /* a picked card tilts towards the cursor */
+      const lean = held && c === active ? tilt : flat, ease = 1 - Math.exp(-dt * 9);
+      c.tx += (lean.x * 13 - c.tx) * ease; c.ty += (lean.y * -10 - c.ty) * ease;
       render(c);
     });
   }
@@ -164,7 +168,12 @@
     if (shuffling) return;
     if (e.pointerType === "mouse") {
       const c = e.target.closest(".pc") ? under(e.clientX) : null;
-      if (c) { held = true; auto = false; choose(c); } else if (held) { held = false; busy(); choose(null); }
+      if (c) {
+        held = true; auto = false; choose(c);
+        const r = c.el.getBoundingClientRect(), px = clamp((e.clientX - r.left) / r.width, 0, 1), py = clamp((e.clientY - r.top) / r.height, 0, 1);
+        tilt.x = px * 2 - 1; tilt.y = py * 2 - 1;
+        c.el.style.setProperty("--lx", `${(px * 100).toFixed(0)}%`); c.el.style.setProperty("--ly", `${(py * 100).toFixed(0)}%`);
+      } else if (held) { held = false; busy(); choose(null); }
     }
     else if (down !== null && Math.abs(e.clientX - down) > 8) { busy(); const c = under(e.clientX); if (c !== active) { choose(c); changed = true; } }
   });
@@ -185,7 +194,7 @@
   }, true);
   cards.forEach((c) => {
     c.el.addEventListener("focus", () => { if (c.el.matches(":focus-visible")) { held = true; auto = false; choose(c); } });
-    c.el.addEventListener("blur", () => { if (held) { held = false; busy(); if (!touch) choose(null); } });
+    c.el.addEventListener("blur", () => { tilt.x = tilt.y = 0; if (held) { held = false; busy(); if (!touch) choose(null); } });
     c.el.addEventListener("dragstart", (e) => e.preventDefault());
   });
 
@@ -308,7 +317,7 @@
   }
 
   /* ---------- one loop for all three ---------- */
-  let last = 0;
+  let last = 0, skip = false;
   function tick(now) {
     const dt = Math.min(0.04, (now - last) / 1000 || 0.016);
     last = now;
@@ -319,7 +328,9 @@
       const near = Math.round((spin.a - spin.home) / Math.PI) * Math.PI + spin.home;
       spin.v += ((Math.abs(spin.v) > 9 ? 0 : near - spin.a) * 24 - spin.v * 2.6) * dt;
       spin.a += spin.v * dt;
-      if (!paused()) drawField(now / 1000, dt);
+      /* half rate is plenty for the dots until someone stirs them */
+      skip = !skip;
+      if (!paused() && (ptr.on || waves.length || skip)) drawField(now / 1000, dt);
       moveHand(dt, now / 1000);
       if (draw) draw(dt, now / 1000);
     }
