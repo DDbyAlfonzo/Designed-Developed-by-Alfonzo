@@ -1,5 +1,5 @@
 /* DDbyAlfonzo hero: a 3D badge in the headline, a dot field that reacts to the pointer,
-   and a row of project cards that can be dragged.
+   and a hand of project cards dealt out of the badge.
    Everything degrades: no WebGL shows the badge picture, reduced motion shows a still page. */
 (() => {
   const hero = document.querySelector(".hero");
@@ -59,53 +59,135 @@
   });
   hero.addEventListener("pointerleave", () => { ptr.on = false; });
   hero.addEventListener("click", (e) => {
-    if (e.target.closest("a,button,.reel")) return;
+    if (e.target.closest("a,button,.hand")) return;
     const r = hero.getBoundingClientRect();
     ripple(e.clientX - r.left, e.clientY - r.top, 0.7);
   });
 
-  /* ---------- project row ---------- */
-  const reels = [...document.querySelectorAll(".reel")].map((el, i) => {
-    const track = el.firstElementChild;
-    const o = { el, track, dir: i % 2 ? 1 : -1, x: 0, v: 0, half: 0, drag: false, hover: false, focus: false, moved: 0, lx: 0, lt: 0 };
-    if (calm) return o;
-    el.addEventListener("pointerdown", (e) => { if (e.button) return; o.drag = true; o.moved = 0; o.lx = e.clientX; o.lt = e.timeStamp; o.v = 0; });
-    addEventListener("pointermove", (e) => {
-      if (!o.drag) return;
-      const dx = e.clientX - o.lx, dt = Math.max(8, e.timeStamp - o.lt);
-      o.moved += Math.abs(dx); o.x += dx; o.v = o.v * 0.4 + (dx / dt) * 600; o.lx = e.clientX; o.lt = e.timeStamp;
-      if (o.moved > 6) el.classList.add("grab");
-    });
-    const drop = (e) => { if (!o.drag) return; o.drag = false; if (e.timeStamp - o.lt > 90) o.v = 0; o.v = clamp(o.v, -4200, 4200); setTimeout(() => el.classList.remove("grab"), 0); };
-    addEventListener("pointerup", drop);
-    addEventListener("pointercancel", drop);
-    el.addEventListener("click", (e) => { if (o.moved > 6) { e.preventDefault(); e.stopPropagation(); o.moved = 0; } }, true);
-    el.addEventListener("dragstart", (e) => e.preventDefault());
-    el.addEventListener("pointerenter", (e) => { o.hover = e.pointerType === "mouse"; });
-    el.addEventListener("pointerleave", () => { o.hover = false; });
-    /* keyboard: stop the row and bring the focused tile to the middle */
-    el.addEventListener("focusin", (e) => {
-      if (!e.target.matches(":focus-visible")) return;
-      o.focus = true; o.v = 0; el.scrollLeft = 0;
-      o.x = el.clientWidth / 2 - e.target.offsetLeft - e.target.offsetWidth / 2;
-    });
-    el.addEventListener("focusout", () => { o.focus = false; });
-    return o;
-  });
-  const sizeReels = () => reels.forEach((o) => { o.half = o.track.scrollWidth / 2; });
+  /* ---------- the hand of cards ---------- */
+  const hand = document.getElementById("hand");
+  const cards = [...hand.children].map((el) => ({ el, face: el.firstElementChild, x: 0, y: 0, r: 0, s: 1, f: 180, vx: 0, vy: 0, vr: 0, vs: 0, vf: 0, wait: 0, home: false }));
+  const touch = matchMedia("(hover: none)").matches;
+  let order = cards.slice();
+  let active = null, cw = 0, step = 0, fromY = -300;
+  const MID = (cards.length - 1) / 2;
+  const slot = (c) => order.indexOf(c);
 
-  function moveReels(dt) {
-    reels.forEach((o) => {
-      if (!o.drag) {
-        const want = o.hover || o.focus || paused() ? 0 : o.dir * 46;
-        o.v += (want - o.v) * (1 - Math.exp(-dt * 2.6));
-        o.x += o.v * dt;
-      }
-      let x = o.x % o.half; if (x > 0) x -= o.half;
-      if (o.focus) x = clamp(o.x, -o.half, 0);
-      o.track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+  function sizeHand() {
+    cw = cards[0].el.offsetWidth;
+    step = Math.min(cw * 0.66, (hand.clientWidth - cw * 1.12) / (cards.length - 1));
+  }
+
+  /* where a card wants to be: its place in the fan, or lifted out of it */
+  function aim(c, t) {
+    const i = slot(c), k = i - MID, a = active ? slot(active) : -1;
+    const tight = step < cw * 0.4;
+    let x = k * step, y = k * k * cw * 0.026, r = k * (tight ? 3.4 : 4.6), s = 1;
+    if (a >= 0) {
+      /* a card that rises by itself moves about half as far as one you pick */
+      const m = auto && !touch ? 0.5 : 1;
+      if (c === active) { y -= cw * 0.2 * m; r *= 1 - 0.85 * m; s = 1 + 0.1 * m; x *= tight ? 0.8 : 1; }
+      else { const d = i - a; x += Math.sign(d) * cw * (tight ? 0.2 : 0.26) * m * Math.exp(-(Math.abs(d) - 1) * 0.55); }
+    } else if (!paused() && !calm) y += Math.sin(t * 1.3 - i * 0.75) * cw * 0.012;
+    return { x, y, r, s };
+  }
+
+  const render = (c) => {
+    c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) rotate(${c.r.toFixed(2)}deg) scale(${c.s.toFixed(3)})`;
+    c.face.style.transform = `rotateY(${c.f.toFixed(1)}deg)`;
+  };
+  const stack = () => order.forEach((c, i) => { c.el.style.zIndex = c === active ? 40 : 10 + i; c.el.classList.toggle("on", c === active); });
+
+  /* idle rhythm: one card rises, rests, settles, a pause, then the next. Any interaction takes over; it resumes a few seconds after */
+  let auto = false, turn = 0, idle = 3.4;
+  const busy = () => { auto = false; idle = touch ? 6 : 2.6; };
+  function rhythm(dt) {
+    if (calm || shuffling || paused() || held) return;
+    idle -= dt;
+    if (idle > 0) return;
+    auto = true;
+    if (active && !touch) { choose(null); idle = 1.5; return; }
+    if (touch && active) turn = slot(active) + 1;
+    choose(order[turn % order.length]);
+    turn = (turn + 1) % order.length;
+    idle = touch ? 3.6 : 2.3;
+  }
+  let held = false;
+  function choose(c) { if (c === active) return; active = c; stack(); if (calm) still(); }
+
+  function moveHand(dt, t) {
+    rhythm(dt);
+    cards.forEach((c) => {
+      if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) { c.home = true; c.el.style.opacity = 1; } }
+      const g = c.home ? aim(c, t) : { x: 0, y: fromY, r: 0, s: 0.35 };
+      const K = auto ? 34 : 120, D = auto ? 10.5 : 15;
+      c.vx += ((g.x - c.x) * K - c.vx * D) * dt; c.x += c.vx * dt;
+      c.vy += ((g.y - c.y) * K - c.vy * D) * dt; c.y += c.vy * dt;
+      c.vr += ((g.r - c.r) * K - c.vr * D) * dt; c.r += c.vr * dt;
+      c.vs += ((g.s - c.s) * K - c.vs * D) * dt; c.s += c.vs * dt;
+      c.vf += (((c.home ? 0 : 180) - c.f) * 46 - c.vf * 11) * dt; c.f += c.vf * dt;
+      render(c);
     });
   }
+
+  /* cards leave the badge one at a time and flip on the way down */
+  function deal(delay) {
+    const h = hand.getBoundingClientRect(), b = document.getElementById("badgeTap").getBoundingClientRect();
+    fromY = b.top + b.height / 2 - h.top - 34 - cw * 0.71;
+    const fromX = b.left + b.width / 2 - h.left - h.width / 2;
+    order.forEach((c, i) => Object.assign(c, { x: fromX, y: fromY, r: -20, s: 0.35, f: 180, vx: 0, vy: 0, vr: 0, vs: 0, vf: 0, home: false, wait: delay + i * 0.09 }));
+    cards.forEach((c) => { c.el.style.opacity = 0; render(c); });
+    stack();
+  }
+
+  /* gather the hand, reorder it, deal it again */
+  let shuffling = false;
+  function shuffle() {
+    if (shuffling) return;
+    shuffling = true; busy(); choose(null);
+    cards.forEach((c) => { c.home = false; c.wait = 0; });
+    setTimeout(() => {
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      order.forEach((c) => hand.append(c.el));
+      deal(0.05);
+      setTimeout(() => { shuffling = false; turn = 0; idle = 2.4; if (touch) choose(order[MID]); }, 900);
+    }, 420);
+  }
+
+  /* the card is picked by pointer position, so a lifted card never slips out from under the cursor */
+  const under = (x) => {
+    const r = hand.getBoundingClientRect(), p = x - r.left - r.width / 2 + cw / 2;
+    return order[clamp(Math.floor(p / step + MID), 0, order.length - 1)];
+  };
+  let down = null, changed = false;
+  hand.addEventListener("pointermove", (e) => {
+    if (shuffling) return;
+    if (e.pointerType === "mouse") {
+      const c = e.target.closest(".pc") ? under(e.clientX) : null;
+      if (c) { held = true; auto = false; choose(c); } else if (held) { held = false; busy(); choose(null); }
+    }
+    else if (down !== null && Math.abs(e.clientX - down) > 8) { busy(); const c = under(e.clientX); if (c !== active) { choose(c); changed = true; } }
+  });
+  hand.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && held) { held = false; busy(); choose(null); } });
+  hand.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || shuffling) return;
+    busy(); down = e.clientX; changed = false;
+    const hit = cards.find((c) => c.el === e.target.closest(".pc"));
+    if (hit && hit !== active) { choose(hit); changed = true; }
+  });
+  addEventListener("pointerup", () => { down = null; });
+  addEventListener("pointercancel", () => { down = null; });
+  hand.addEventListener("click", (e) => {
+    if (!e.detail) return; /* keyboard */
+    const hit = e.target.closest(".pc");
+    if (shuffling || changed) { e.preventDefault(); e.stopPropagation(); changed = false; return; }
+    if (hit && active && hit !== active.el) { e.preventDefault(); e.stopPropagation(); active.el.click(); }
+  }, true);
+  cards.forEach((c) => {
+    c.el.addEventListener("focus", () => { if (c.el.matches(":focus-visible")) { held = true; auto = false; choose(c); } });
+    c.el.addEventListener("blur", () => { if (held) { held = false; busy(); if (!touch) choose(null); } });
+    c.el.addEventListener("dragstart", (e) => e.preventDefault());
+  });
 
   /* ---------- badge ---------- */
   const canvas = document.getElementById("badge3d");
@@ -125,6 +207,7 @@
     spin.home += Math.PI * 2; spin.v += 8; burst();
     const h = hero.getBoundingClientRect(), r = tap.getBoundingClientRect();
     ripple(r.left + r.width / 2 - h.left, r.top + r.height / 2 - h.top, 1);
+    shuffle();
   });
 
   /* outline and lettering traced from the original badge artwork */
@@ -237,16 +320,19 @@
       spin.v += ((Math.abs(spin.v) > 9 ? 0 : near - spin.a) * 24 - spin.v * 2.6) * dt;
       spin.a += spin.v * dt;
       if (!paused()) drawField(now / 1000, dt);
-      moveReels(dt);
+      moveHand(dt, now / 1000);
       if (draw) draw(dt, now / 1000);
     }
     requestAnimationFrame(tick);
   }
 
-  const resize = () => { sizeField(); sizeReels(); if (calm) drawField(0, 0); };
+  const resize = () => { sizeField(); sizeHand(); if (calm) { drawField(0, 0); still(); } };
+  const still = () => cards.forEach((c) => { Object.assign(c, aim(c, 0), { f: 0 }); render(c); });
   resize();
+  stack();
+  if (!calm) deal(1.1);
+  if (touch) setTimeout(() => choose(order[MID]), calm ? 0 : 2200);
   addEventListener("resize", resize);
-  addEventListener("load", sizeReels);
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; }).observe(hero);
   if (!calm) requestAnimationFrame(tick);
 

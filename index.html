@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
 <style>
-/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and a single drifting row of work, a light sheet that rides up over it, sticky stacked case cards, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
+/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and a dealt hand of project cards, a light sheet that rides up over it, sticky stacked case cards, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
 :root{
   color-scheme:light;
   --ink:#0B0A0A;        /* near-black bands */
@@ -70,7 +70,7 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .band{border-radius:clamp(24px,3vw,40px)}
 
 /* ---------- hero ---------- */
-.hero{--gold:#F3C983;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100vh + 56px);min-height:calc(100svh + 56px);background:radial-gradient(85% 62% at 50% -4%,#A81C13 0%,#5A0F0A 42%,transparent 88%),var(--ink);color:#fff;padding:calc(24px + env(safe-area-inset-top,0px)) 0 84px;overflow:hidden;text-align:center}
+.hero{--gold:#F3C983;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100vh + 56px);min-height:calc(100svh + 56px);background:radial-gradient(85% 62% at 50% -4%,#A81C13 0%,#5A0F0A 42%,transparent 88%),var(--ink);color:#fff;padding:calc(24px + env(safe-area-inset-top,0px)) 0 56px;overflow:hidden;text-align:center}
 .hero :focus-visible{outline-color:var(--gold)}
 #dots{position:absolute;inset:0 0 auto;width:100%;height:min(780px,78%);pointer-events:none}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 20px/1 var(--sans);letter-spacing:-.01em}
@@ -96,22 +96,36 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .hero h1 em:hover .gr{transform:translateY(calc(var(--n)*-.05em)) scale(calc(1.04 + var(--n)*.09))}
 .hero-tag{margin:clamp(16px,2.6vh,26px) 0 0;padding:9px 18px;border-radius:999px;background:rgba(11,5,4,.72);border:1px solid rgba(243,201,131,.34);font:600 16px/1.2 var(--sans);color:#FFEDE8}
 .hero-copy .hero-ctas{margin-top:clamp(18px,3.2vh,32px)}
-/* one row of work drifting past; drag it, or click a card to open the case study */
-.reels{position:relative;z-index:2;width:100%}
-.reel{overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.reel.grab,.reel.grab *{cursor:grabbing!important}
-.reel-track{display:flex;width:max-content;will-change:transform}
-.shot{flex:none;width:clamp(260px,30vw,420px);aspect-ratio:4/3;margin-right:16px;border-radius:18px;overflow:hidden;background:#200605;-webkit-tap-highlight-color:transparent}
-.shot img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.shot:focus-visible{outline-offset:-4px;border-radius:18px}
+/* the hand: projects as a fan of cards tucked behind the next section; javascript/hero.js deals and moves them */
+.hand{--cw:min(300px,17.5vw,27vh);position:relative;z-index:2;width:100%;height:calc(var(--cw)*1.32 + 34px);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.pc{position:absolute;left:50%;top:34px;width:var(--cw);height:calc(var(--cw)*1.42);margin-left:calc(var(--cw)/-2);color:var(--text);text-align:left;text-decoration:none;perspective:1100px;will-change:transform;cursor:pointer}
+.pc-in{position:absolute;inset:0;transform-style:preserve-3d;border-radius:20px}
+.pc-f,.pc-b{position:absolute;inset:0;border-radius:20px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 16px 34px rgba(0,0,0,.42)}
+.pc-f{display:flex;flex-direction:column;padding:8px;background:var(--bg)}
+.pc-f b{padding:7px 8px 0;font:700 clamp(15px,calc(var(--cw)*.078),20px)/1.15 var(--sans);letter-spacing:-.01em;white-space:nowrap}
+.pc-f i{padding:1px 8px 9px;font:italic 700 clamp(13px,calc(var(--cw)*.062),16px)/1.2 var(--serif);color:#5B4A4B}
+.pc-f img{flex:1;min-height:0;width:100%;object-fit:cover;object-position:var(--op,50% 50%);border-radius:13px;pointer-events:none}
+.pc-go{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;scale:0;transition:scale .4s cubic-bezier(.34,1.56,.64,1)}
+.pc.on .pc-go{scale:1}
+.pc-go svg{width:17px;height:17px}
+.pc-b{transform:rotateY(180deg);display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#B81A12,#5A0B07)}
+.pc-b::before{content:"";position:absolute;inset:9px;border:1.5px solid var(--gold);border-radius:13px;opacity:.75}
+.pc-b img{width:52%}
+.pc:focus-visible{outline:0}
+.pc:focus-visible .pc-f{box-shadow:0 0 0 3px var(--gold),0 16px 34px rgba(0,0,0,.42)}
+@media (max-width:1000px){
+  .hero{min-height:0}
+  .hero-copy{padding-top:56px;padding-bottom:64px}
+  .hand{--cw:min(30vw,270px)}
+}
 @media (max-width:760px){
   .hero{min-height:0}
   .hero-copy{margin-block:0;padding-top:32px;padding-bottom:36px}
   .hero h1{font-size:clamp(40px,12.2vw,72px);line-height:1.08}
   #dots{height:560px}
+  .hand{--cw:min(47vw,230px)}
   .hero-tag{font-size:14.5px;padding-inline:15px}
 }
-@media (prefers-reduced-motion:reduce){.reel{overflow-x:auto}.shot[aria-hidden]{display:none}}
 @keyframes marquee{to{transform:translateX(-50%)}}
 
 /* ---------- light sheet: trusted by ---------- */
@@ -372,11 +386,11 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
     <canvas id="dots" aria-hidden="true"></canvas>
     <a class="logo" href="#top" aria-label="DDbyAlfonzo home"><img src="img/logo.webp" alt="" width="160" height="172">DDbyAlfonzo</a>
     <div class="hero-copy">
-      <h1 id="heroH"><span class="w">I</span> <em class="s w">design</em> <span class="w">&amp;</span> <span class="w">build</span> <span class="w">products</span> <span class="w">that</span> <span class="w">help</span> <span class="w">businesses</span> <span class="nb"><span class="bdg"><img src="img/logo.webp" alt=""><canvas id="badge3d" aria-hidden="true"></canvas><button type="button" id="badgeTap" aria-label="Spin the badge"></button></span><em class="s"><span class="sr-only">grow</span><span aria-hidden="true"><span class="gr" style="--n:0">g</span><span class="gr" style="--n:1">r</span><span class="gr" style="--n:2">o</span><span class="gr" style="--n:3">w</span></span></em></span></h1>
+      <h1 id="heroH"><span class="w">I</span> <em class="s w">design</em> <span class="w">&amp;</span> <span class="w">build</span> <span class="w">products</span> <span class="w">that</span> <span class="w">help</span> <span class="w">businesses</span> <span class="nb"><span class="bdg"><img src="img/logo.webp" alt=""><canvas id="badge3d" aria-hidden="true"></canvas><button type="button" id="badgeTap" aria-label="Shuffle the project cards"></button></span><em class="s"><span class="sr-only">grow</span><span aria-hidden="true"><span class="gr" style="--n:0">g</span><span class="gr" style="--n:1">r</span><span class="gr" style="--n:2">o</span><span class="gr" style="--n:3">w</span></span></em></span></h1>
       <p class="hero-tag">UX/UI design + development, under one roof</p>
       <div class="hero-ctas"><a class="btn" href="#contact">Let's talk <svg><use href="#i-arrow"/></svg></a><a class="ghost" href="#work">See the work</a></div>
     </div>
-    <div class="reels" id="reels" role="group" aria-label="Recent projects"></div>
+    <div class="hand" id="hand" role="group" aria-label="Recent projects"></div>
   </header>
 
   <!-- TRUSTED BY -->
@@ -581,11 +595,10 @@ const CASES=[
 ];
 const arrow='<svg><use href="#i-arrow"/></svg>';
 
-/* hero row: [image, name, link]. Drawn twice for the loop; moved by javascript/hero.js */
-const SHOTS=[['fnb','FNB','#case-fnb'],['discovery2','Discovery','#case-discovery'],['capitec2','Capitec','#case-capitec'],['huawei','Huawei','#case-huawei'],['vikelaweb','Vikela Tech','#case-vikela'],['profind'],['qsp'],['absa','Absa','#case-absa'],['vikelaportal','Vikela Tech portal','#case-vikela']];
-$('#reels').innerHTML=`<div class="reel"><div class="reel-track">${[0,1].map(dup=>SHOTS.map(([img,n,href])=>{
-  const pic=`<img src="img/${img}.webp" alt="" draggable="false">`,hide=dup?' aria-hidden="true"':'';
-  return href?`<a class="shot" href="${href}" data-case="${href.slice(6)}" aria-label="${n} case study"${dup?' tabindex="-1"':''}${hide}>${pic}</a>`:`<div class="shot"${hide}>${pic}</div>`}).join('')).join('')}</div></div>`;
+/* the hand of project cards: [case id, name, image, crop] */
+const HAND=[['discovery','Discovery','mobile','50% 0'],['capitec','Capitec','capitec2','43% 50%'],['fnb','FNB','fnb-app','50% 0'],['flowlo','FlowLo','flowlo','68% 50%'],['huawei','Huawei','huawei','50% 50%'],['absa','Absa','absa','44% 50%'],['vikela','Vikela Tech','vikelaweb','62% 50%']];
+$('#hand').innerHTML=HAND.map(([id,n,img,op])=>{const c=CASES.find(x=>x.id===id),own=!c;
+  return `<a class="pc" href="${own?'#products':'#case-'+id}"${own?'':` data-case="${id}"`} aria-label="${n}, ${own?'my own product':c.ind+' case study'}" style="--bg:${own?'#D9F5EA':c.bg};--op:${op}" draggable="false"><span class="pc-in"><span class="pc-f"><b>${n}</b><i>${own?'Own product':c.ind}</i><img src="img/${img}.webp" alt="" draggable="false"><span class="pc-go">${arrow}</span></span><span class="pc-b"><img src="img/logo.webp" alt="" draggable="false"></span></span></a>`}).join('');
 
 /* client logos */
 const L1=['fnb','absa','capitec','discovery','deloitte'].map(n=>`<img src="img/logos/${n}.webp" alt="">`);
@@ -689,7 +702,6 @@ if(!reduce&&'IntersectionObserver' in window){
 /* GSAP layer: hero entrance and stacked-card depth. Everything works without it. */
 if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
-  gsap.from('.reel',{y:80,opacity:0,duration:1,ease:'power3.out',stagger:.12,delay:.4});
   gsap.from('#heroH .w',{yPercent:60,opacity:0,duration:.9,ease:'power3.out',stagger:.05,delay:.1});
   gsap.from('.hero-tag,.hero-ctas',{y:16,opacity:0,duration:.7,ease:'power2.out',stagger:.08,delay:.5});
   /* each case card shrinks and dims a little as the next one slides over it */
