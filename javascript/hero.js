@@ -1,5 +1,5 @@
 /* DDbyAlfonzo hero: a 3D badge in the headline, a dot field that reacts to the pointer,
-   and two rows of project tiles that can be dragged and flung.
+   and a row of project cards that can be dragged.
    Everything degrades: no WebGL shows the badge picture, reduced motion shows a still page. */
 (() => {
   const hero = document.querySelector(".hero");
@@ -64,7 +64,7 @@
     ripple(e.clientX - r.left, e.clientY - r.top, 0.7);
   });
 
-  /* ---------- project rows ---------- */
+  /* ---------- project row ---------- */
   const reels = [...document.querySelectorAll(".reel")].map((el, i) => {
     const track = el.firstElementChild;
     const o = { el, track, dir: i % 2 ? 1 : -1, x: 0, v: 0, half: 0, drag: false, hover: false, focus: false, moved: 0, lx: 0, lt: 0 };
@@ -103,7 +103,7 @@
       }
       let x = o.x % o.half; if (x > 0) x -= o.half;
       if (o.focus) x = clamp(o.x, -o.half, 0);
-      o.track.style.transform = `translate3d(${x.toFixed(1)}px,0,0) skewX(${clamp(o.v * -0.0035, -7, 7).toFixed(2)}deg)`;
+      o.track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
     });
   }
 
@@ -125,7 +125,6 @@
     spin.home += Math.PI * 2; spin.v += 8; burst();
     const h = hero.getBoundingClientRect(), r = tap.getBoundingClientRect();
     ripple(r.left + r.width / 2 - h.left, r.top + r.height / 2 - h.top, 1);
-    reels.forEach((o) => { o.v += o.dir * 1500; });
   });
 
   /* outline and lettering traced from the original badge artwork */

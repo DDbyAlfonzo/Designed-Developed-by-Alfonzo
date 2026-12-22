@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
 <style>
-/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and two draggable rows of work, a light sheet that rides up over it, sticky stacked case cards, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
+/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and a single drifting row of work, a light sheet that rides up over it, sticky stacked case cards, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
 :root{
   color-scheme:light;
   --ink:#0B0A0A;        /* near-black bands */
@@ -96,26 +96,18 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .hero h1 em:hover .gr{transform:translateY(calc(var(--n)*-.05em)) scale(calc(1.04 + var(--n)*.09))}
 .hero-tag{margin:clamp(16px,2.6vh,26px) 0 0;padding:9px 18px;border-radius:999px;background:rgba(11,5,4,.72);border:1px solid rgba(243,201,131,.34);font:600 16px/1.2 var(--sans);color:#FFEDE8}
 .hero-copy .hero-ctas{margin-top:clamp(18px,3.2vh,32px)}
-/* two rows of work running opposite ways; drag to fling, click to open */
-.reels{position:relative;z-index:2;width:100%;display:grid;gap:18px}
-.reel{overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-block:4px;margin-block:-4px}
+/* one row of work drifting past; drag it, or click a card to open the case study */
+.reels{position:relative;z-index:2;width:100%}
+.reel{overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .reel.grab,.reel.grab *{cursor:grabbing!important}
 .reel-track{display:flex;width:max-content;will-change:transform}
-.shot{position:relative;flex:none;height:clamp(170px,25vh,270px);aspect-ratio:2/1;margin-right:18px;border-radius:22px;overflow:hidden;background:#200605;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.shot.s{aspect-ratio:9/10}
-.shot img{width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);pointer-events:none;transition:scale .7s var(--e)}
-.shot:hover img{scale:1.05}
-.shot span{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border-radius:12px;background:rgba(11,5,4,.86);font:700 15px/1 var(--sans);opacity:0;translate:0 10px;transition:opacity .25s,translate .45s cubic-bezier(.34,1.56,.64,1)}
-.shot span svg{width:16px;height:16px}
-.shot:hover span,.shot:focus-visible span{opacity:1;translate:0 0}
-.shot:focus-visible{outline-offset:-4px;border-radius:22px}
-@media (hover:none){.shot span{opacity:1;translate:0 0}}
+.shot{flex:none;width:clamp(260px,30vw,420px);aspect-ratio:4/3;margin-right:16px;border-radius:18px;overflow:hidden;background:#200605;-webkit-tap-highlight-color:transparent}
+.shot img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.shot:focus-visible{outline-offset:-4px;border-radius:18px}
 @media (max-width:760px){
   .hero{min-height:0}
   .hero-copy{margin-block:0;padding-top:32px;padding-bottom:36px}
   .hero h1{font-size:clamp(40px,12.2vw,72px);line-height:1.08}
-  .reels,.reel-track{gap:12px}.reel-track{gap:0}
-  .shot{margin-right:12px;height:clamp(150px,44vw,240px);border-radius:18px}
   #dots{height:560px}
   .hero-tag{font-size:14.5px;padding-inline:15px}
 }
@@ -589,13 +581,11 @@ const CASES=[
 ];
 const arrow='<svg><use href="#i-arrow"/></svg>';
 
-/* hero rows: [image, label, link, size, crop]. Drawn twice for the loop; moved by javascript/hero.js */
-const REELS=[
- [['fnb','FNB','#case-fnb','','60% 20%'],['mobile','Discovery','#case-discovery','s','50% 0'],['huawei','Huawei','#case-huawei'],['fnb-app','FNB Marketplace','#case-fnb','s','50% 0'],['capitec2','Capitec','#case-capitec'],['vikelaweb','Vikela Tech','#case-vikela','s','60% 50%']],
- [['absa','Absa','#case-absa','','50% 40%'],['brand','DDbyAlfonzo','#services','s','50% 12%'],['flowlo','FlowLo','#products'],['profind','Pro-Find','','s','36% 50%'],['discovery','Discovery','#case-discovery'],['qsp','Quick Score Pro','','','50% 50%'],['vikelaportal','Vikela Tech','#case-vikela','s','60% 40%']]];
-$('#reels').innerHTML=REELS.map(row=>`<div class="reel"><div class="reel-track">${[0,1].map(dup=>row.map(([img,n,href,size='',op='50% 50%'])=>{
-  const tag=href?'a':'div',attrs=(href?` href="${href}"`:'')+(href.startsWith('#case-')?` data-case="${href.slice(6)}"`:'')+(dup?' aria-hidden="true"'+(href?' tabindex="-1"':''):'');
-  return `<${tag} class="shot ${size}"${attrs} style="--op:${op}"><img src="img/${img}.webp" alt="" draggable="false"><span>${n}${href?arrow:''}</span></${tag}>`}).join('')).join('')}</div></div>`).join('');
+/* hero row: [image, name, link]. Drawn twice for the loop; moved by javascript/hero.js */
+const SHOTS=[['fnb','FNB','#case-fnb'],['discovery2','Discovery','#case-discovery'],['capitec2','Capitec','#case-capitec'],['huawei','Huawei','#case-huawei'],['vikelaweb','Vikela Tech','#case-vikela'],['profind'],['qsp'],['absa','Absa','#case-absa'],['vikelaportal','Vikela Tech portal','#case-vikela']];
+$('#reels').innerHTML=`<div class="reel"><div class="reel-track">${[0,1].map(dup=>SHOTS.map(([img,n,href])=>{
+  const pic=`<img src="img/${img}.webp" alt="" draggable="false">`,hide=dup?' aria-hidden="true"':'';
+  return href?`<a class="shot" href="${href}" data-case="${href.slice(6)}" aria-label="${n} case study"${dup?' tabindex="-1"':''}${hide}>${pic}</a>`:`<div class="shot"${hide}>${pic}</div>`}).join('')).join('')}</div></div>`;
 
 /* client logos */
 const L1=['fnb','absa','capitec','discovery','deloitte'].map(n=>`<img src="img/logos/${n}.webp" alt="">`);
