@@ -17,9 +17,3 @@ test("contact form is free text and the page holds still while filling it in", a
   await page.fill("#msg", "I need a website for my bakery");
   await expect(page.locator("#msg")).toHaveValue("I need a website for my bakery");
 });
-
-test("package buttons start the message for the visitor", async ({ page }) => {
-  await page.goto("/");
-  await page.click('[data-pkg="Website"]');
-  await expect(page.locator("#msg")).toHaveValue(/website project/);
-});

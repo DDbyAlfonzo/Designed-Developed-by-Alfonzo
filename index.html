@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
 <style>
-/* Layout: agency landing in alternating bands — oxblood hero with a header bar and an expanding project gallery, a light sheet that rides up over it, sticky stacked case cards, a dark process map, a dark services showcase with paired shots, a light bento, packages, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
+/* Layout: agency landing in alternating bands — oxblood hero with a 3D badge in the headline, a live dot field and two draggable rows of work, a light sheet that rides up over it, sticky stacked case cards, a dark services showcase with paired shots, FAQ, a dark contact card and a glowing wordmark footer. A floating dock carries navigation. Single committed look (light sheets on near-black). */
 :root{
   color-scheme:light;
   --ink:#0B0A0A;        /* near-black bands */
@@ -70,71 +70,56 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .band{border-radius:clamp(24px,3vw,40px)}
 
 /* ---------- hero ---------- */
-.hero{--gold:#F3C983;--hw:min(1380px,100%);position:relative;display:flex;flex-direction:column;min-height:calc(100vh + 56px);min-height:calc(100svh + 56px);background:radial-gradient(70% 80% at 78% 0%,#8E1711 0%,#4A0C08 38%,transparent 78%),linear-gradient(180deg,#1C0605,var(--ink) 80%);color:#fff;padding:env(safe-area-inset-top,0px) 0 80px;overflow:hidden}
-.hero>*{position:relative;width:var(--hw);margin-inline:auto;padding-left:max(clamp(16px,3.4vw,48px),env(safe-area-inset-left,0px));padding-right:max(clamp(16px,3.4vw,48px),env(safe-area-inset-right,0px))}
-/* the badge outline, engraved large behind the headline */
-.hero .engrave{position:absolute;width:min(980px,96vw);height:auto;top:-250px;right:max(-160px,-10vw);margin:0;padding:0;fill:none;stroke:var(--gold);opacity:.2;pointer-events:none;-webkit-mask:linear-gradient(200deg,#000 25%,transparent 78%);mask:linear-gradient(200deg,#000 25%,transparent 78%)}
+.hero{--gold:#F3C983;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100vh + 56px);min-height:calc(100svh + 56px);background:radial-gradient(85% 62% at 50% -4%,#A81C13 0%,#5A0F0A 42%,transparent 88%),var(--ink);color:#fff;padding:calc(24px + env(safe-area-inset-top,0px)) 0 84px;overflow:hidden;text-align:center}
+.hero :focus-visible{outline-color:var(--gold)}
+#dots{position:absolute;inset:0 0 auto;width:100%;height:min(780px,78%);pointer-events:none}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 20px/1 var(--sans);letter-spacing:-.01em}
 .logo img{width:34px;height:auto}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:20px}
-.topbar .logo{min-height:48px;gap:12px}
-.topbar .logo img{width:44px}
-.topnav{display:flex;gap:4px;margin-right:-16px}
-.topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;color:#F1DFDB;text-decoration:none;font:600 16px/1 var(--sans)}
-.topnav a span{padding-block:5px;background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 1.5px no-repeat;transition:background-size .3s var(--e)}
-.topnav a:hover{color:#fff}
-.topnav a:hover span,.topnav a:focus-visible span{background-size:100% 1.5px}
-.hero :focus-visible{outline-color:var(--gold)}
-.hero-copy{padding-top:clamp(24px,5vh,56px)}
-.hero h1{font:700 clamp(42px,min(7.4vw,11.8vh),112px)/1.02 var(--sans);letter-spacing:-.04em;text-wrap:wrap}
+.hero .logo{position:relative;min-height:56px;gap:14px;font-size:24px}
+.hero .logo img{width:50px}
+.hero-copy{position:relative;z-index:3;display:grid;justify-items:center;width:100%;margin-block:auto;padding:clamp(18px,3.4vh,40px) max(16px,env(safe-area-inset-right,0px)) clamp(26px,4.4vh,48px) max(16px,env(safe-area-inset-left,0px))}
+.hero h1{font:700 clamp(42px,min(6.1vw,11vh),100px)/1.1 var(--sans);letter-spacing:-.035em;text-wrap:balance}
 .hero h1 .w{display:inline-block}
-.hero h1 .ln{display:block}
-.hero h1 em{color:var(--gold);padding-right:.06em}
-.hero-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px;margin-top:clamp(20px,3vh,32px)}
-.hero-tag{margin:0;font:500 clamp(17px,1.5vw,21px)/1.4 var(--sans);color:#F1DFDB}
-/* project gallery: one panel open, the rest wait as slivers; each links to its case study */
-.gallery{flex:1;display:flex;gap:10px;min-height:290px;max-height:600px;margin-top:clamp(24px,4vh,40px)}
-.panel-c{position:relative;flex:1 1 0;min-width:0;border-radius:20px;overflow:hidden;background:#200605;color:#fff;text-decoration:none;isolation:isolate;transition:flex-grow .75s var(--e)}
-.panel-c.on{flex-grow:4.6}
-.panel-c img{position:absolute;top:0;left:50%;height:100%;width:var(--open,620px);max-width:none;object-fit:cover;object-position:var(--op,50% 50%);transform:translateX(calc(-50% + var(--sx,0px)));transition:transform .75s var(--e)}
-.panel-c.on img{transform:translateX(-50%)}
-.panel-c::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,10,0) 42%,rgba(11,10,10,.82) 78%,rgba(11,10,10,.95));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:inherit}
-.panel-c::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(28,6,5,.42);transition:opacity .5s}
-.panel-c.on::before,.panel-c:hover::before{opacity:0}
-.panel-c .cap{position:absolute;z-index:2;left:18px;right:18px;bottom:18px;display:grid;gap:4px}
-.panel-c b{font:700 17px/1.2 var(--sans);white-space:nowrap}
-.panel-c .t{width:calc(var(--open,620px) - 100px);font:500 16px/1.35 var(--sans);color:#F1DFDB;opacity:0;height:0;transition:opacity .2s}
-.panel-c.on b{font-size:22px}
-.panel-c.on .t{opacity:1;height:auto;transition:opacity .4s .3s}
-.panel-c .go{position:absolute;z-index:2;right:16px;bottom:16px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--red);opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .4s var(--e)}
-.panel-c.on .go{opacity:1;transform:none;transition-delay:.25s}
-.panel-c:hover .go{background:var(--red-hi)}
-.panel-c .go svg{width:20px;height:20px}
-.gal-pause{display:grid;place-items:center;order:-1;width:44px;height:44px;padding:0;border-radius:12px;border:0;background:transparent;color:#F1DFDB;cursor:pointer;transition:background .2s}
-.gal-pause:hover{background:rgba(255,255,255,.08)}
-.gal-pause svg{width:18px;height:18px}
-.gal-pause[hidden]{display:none}
-@media (max-width:1000px){
-  .hero{min-height:0}
-  .gal-pause{display:none}
-  .gallery{flex:none;height:clamp(320px,56vw,460px);max-height:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;width:100%;scroll-padding-inline:clamp(16px,3.4vw,48px)}
-  .gallery::-webkit-scrollbar{display:none}
-  .panel-c,.panel-c.on{flex:0 0 min(80vw,560px);scroll-snap-align:start}
-  .panel-c img,.panel-c.on img{left:0;width:100%;transform:none}
-  .panel-c::before{display:none}
-  .panel-c b,.panel-c.on b{font-size:20px}
-  .panel-c .t,.panel-c.on .t{width:auto;padding-right:56px;opacity:1;height:auto}
-  .panel-c .go{opacity:1;transform:none}
-}
+.hero h1 .nb{white-space:nowrap}
+.hero h1 em{padding-right:.05em}
+/* the badge: a tall transparent canvas centred on a one-line slot in the headline */
+.bdg{position:relative;display:inline-block;width:1.22em;height:.9em;margin:0 .16em 0 .1em;vertical-align:-.13em}
+.bdg canvas,.bdg img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.bdg canvas{width:3.9em;height:3.9em}
+.bdg img{height:1.28em;width:auto;max-width:none}
+.live .bdg img{display:none}
+#badgeTap{position:absolute;inset:-.18em 0;padding:0;border:0;border-radius:40%;background:none;cursor:pointer}
+/* "grow" grows */
+.gr{display:inline-block;transform-origin:50% 85%;transition:transform .5s cubic-bezier(.34,1.8,.5,1)}
+.js .gr{animation:grow 1s cubic-bezier(.34,1.7,.5,1) calc(.8s + var(--n)*.11s) backwards}
+@keyframes grow{from{transform:scale(0) rotate(-14deg)}}
+.hero h1 em:hover .gr{transform:translateY(calc(var(--n)*-.05em)) scale(calc(1.04 + var(--n)*.09))}
+.hero-tag{margin:clamp(16px,2.6vh,26px) 0 0;padding:9px 18px;border-radius:999px;background:rgba(11,5,4,.72);border:1px solid rgba(243,201,131,.34);font:600 16px/1.2 var(--sans);color:#FFEDE8}
+.hero-copy .hero-ctas{margin-top:clamp(18px,3.2vh,32px)}
+/* two rows of work running opposite ways; drag to fling, click to open */
+.reels{position:relative;z-index:2;width:100%;display:grid;gap:18px}
+.reel{overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-block:4px;margin-block:-4px}
+.reel.grab,.reel.grab *{cursor:grabbing!important}
+.reel-track{display:flex;width:max-content;will-change:transform}
+.shot{position:relative;flex:none;height:clamp(170px,25vh,270px);aspect-ratio:2/1;margin-right:18px;border-radius:22px;overflow:hidden;background:#200605;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.shot.s{aspect-ratio:9/10}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);pointer-events:none;transition:scale .7s var(--e)}
+.shot:hover img{scale:1.05}
+.shot span{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border-radius:12px;background:rgba(11,5,4,.86);font:700 15px/1 var(--sans);opacity:0;translate:0 10px;transition:opacity .25s,translate .45s cubic-bezier(.34,1.56,.64,1)}
+.shot span svg{width:16px;height:16px}
+.shot:hover span,.shot:focus-visible span{opacity:1;translate:0 0}
+.shot:focus-visible{outline-offset:-4px;border-radius:22px}
+@media (hover:none){.shot span{opacity:1;translate:0 0}}
 @media (max-width:760px){
-  .topnav{display:none}
-  .topbar{padding-block:12px}
-  .hero h1{font-size:clamp(40px,12.4vw,68px);line-height:1.03}
-  .hero h1 .ln{display:inline}
-  .hero .engrave{top:-120px;right:-46vw;width:150vw}
-  .hero-row{display:grid;justify-items:stretch}
-  .hero-ctas{justify-content:flex-start!important}
+  .hero{min-height:0}
+  .hero-copy{margin-block:0;padding-top:32px;padding-bottom:36px}
+  .hero h1{font-size:clamp(40px,12.2vw,72px);line-height:1.08}
+  .reels,.reel-track{gap:12px}.reel-track{gap:0}
+  .shot{margin-right:12px;height:clamp(150px,44vw,240px);border-radius:18px}
+  #dots{height:560px}
+  .hero-tag{font-size:14.5px;padding-inline:15px}
 }
+@media (prefers-reduced-motion:reduce){.reel{overflow-x:auto}.shot[aria-hidden]{display:none}}
 @keyframes marquee{to{transform:translateX(-50%)}}
 
 /* ---------- light sheet: trusted by ---------- */
@@ -169,26 +154,6 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .case figure img{width:100%;height:100%;object-fit:cover}
 .more{display:flex;justify-content:center;padding-top:44px}
 
-/* ---------- process map ---------- */
-.process{margin-inline:clamp(0px,1vw,12px)}
-.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:900px;margin:0 auto}
-.tool{padding:14px 18px;border-radius:16px;background:linear-gradient(180deg,#221C1C,#161213);border:1px solid #2C2526;font:700 15px/1 var(--sans);color:#E9DFDE;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.hub{position:relative;display:grid;place-items:center;margin:34px auto 0;width:108px;height:108px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3A0906,#120707);border:1px solid #5A1712;box-shadow:0 0 0 10px rgba(208,36,28,.07),0 0 80px rgba(208,36,28,.45)}
-.hub img{width:58px}
-.wires{display:block;width:100%;max-width:1040px;height:70px;margin:0 auto;overflow:visible}
-.wires path{fill:none;stroke:#7A2A24;stroke-width:1.5}
-.wires .flow{stroke:var(--red-hi);stroke-width:2;stroke-dasharray:14 120;animation:flow 2.6s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-134}}
-@keyframes trunk{from{background-position:0 100%,0 0}to{background-position:0 0,0 0}}
-.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1040px;margin:0 auto}
-.phase{padding:22px 20px;border-radius:18px;background:linear-gradient(180deg,#1A1516,#120F10);border:1px solid #2A2324;display:flex;flex-direction:column;gap:12px;min-width:0}
-.phase h3{font:700 22px/1.1 var(--sans);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.phase h3 span{font:600 13px/1 var(--sans);color:#FF8A82;white-space:nowrap}
-.phase p{margin:0;font-size:15px;line-height:1.5;color:#B6ABAA}
-.phase small{font:700 11px/1 var(--sans);letter-spacing:.14em;color:#857A79;text-transform:uppercase}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tags i{font-style:normal;padding:5px 10px;border-radius:8px;background:#221C1D;border:1px solid #302829;font:600 12.5px/1.2 var(--sans);color:#D9CFCE}
-
 /* ---------- services ---------- */
 .services .wrap{display:grid;gap:clamp(64px,8vw,110px)}
 .svc{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,4vw,64px);align-items:start}
@@ -204,55 +169,11 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:700;letter-spacing:-
 .pair figure:hover img{transform:scale(1.04)}
 .services .cta{display:flex;justify-content:center}
 
-/* ---------- benefits bento ---------- */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.tile{border-radius:22px;padding:26px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;min-width:0;overflow:hidden;position:relative}
-.tile h3{font:700 22px/1.15 var(--sans)}
-.tile p{margin:0;color:var(--muted);font-size:16px}
-.b1{grid-column:span 3;background:linear-gradient(160deg,#FFE7E3,#FFF7F4)}
-.b2{grid-column:span 3}
-.b3{grid-column:span 2;background:var(--red);color:#fff;border:0}
-.b3 p{color:#fff}
-.b4{grid-column:span 4;background:linear-gradient(160deg,#F3EEED,#fff)}
-.mini{margin-top:auto;padding-top:18px}
-.split{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
-.pane{border-radius:12px;background:#fff;border:1px solid var(--line);padding:12px;font:600 13px/1.5 var(--sans);min-width:0}
-.pane.code{background:#16120F;color:#F2D6D2;font:500 12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;border:0;white-space:pre;overflow:hidden}
-.pane .bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px}
-.pane .bar.r{background:var(--red);width:55%}
-.arrow{font:700 22px/1 var(--sans);color:var(--red)}
-.phone-mini{width:150px;margin:0 auto;border-radius:24px;padding:6px;background:#141112;box-shadow:0 20px 40px rgba(0,0,0,.15)}
-.phone-mini img{border-radius:19px;aspect-ratio:9/16;object-fit:cover;object-position:top}
-.checks{display:grid;gap:8px}
-.checks span{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.12);font:600 15px/1.2 var(--sans)}
-.checks svg{width:16px;height:16px;flex:none}
-.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tl div{border-radius:12px;padding:12px;background:#fff;border:1px solid var(--line);font:700 14px/1.2 var(--sans)}
-.tl div span{display:block;margin-top:6px;font:600 13px/1 var(--sans);color:var(--red)}
-.tl div:nth-child(1){border-top:4px solid #F7A49E}.tl div:nth-child(2){border-top:4px solid #EC6A61}.tl div:nth-child(3){border-top:4px solid var(--red)}.tl div:nth-child(4){border-top:4px solid #8F150F}
-
 /* ---------- capability ticker ---------- */
 .ticker{background:#FFECE9;padding-block:34px;overflow:hidden}
 .ticker-row{display:flex;gap:34px;width:max-content;align-items:center;animation:marquee 34s linear infinite;font:600 clamp(22px,2.4vw,30px)/1 var(--sans)}
 .ticker-row span{white-space:nowrap}
 .ticker-row i{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
-
-/* ---------- packages ---------- */
-.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
-.pack{position:relative;border-radius:24px;padding:28px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:18px;min-width:0}
-.pack.pop{background:var(--ink);color:#F4EFEE;border-color:var(--ink);box-shadow:0 30px 60px rgba(58,9,6,.25)}
-.pack .badge{position:absolute;top:22px;right:22px;padding:6px 12px;border-radius:999px;background:var(--red);color:#fff;font:700 12px/1 var(--sans)}
-.pack h3{font:700 26px/1.1 var(--sans)}
-.also{margin:22px 0 0;text-align:center;color:var(--muted)}
-.pack .for{margin:0;color:var(--muted);font-size:16px}
-.pack.pop .for{color:#B6ABAA}
-.pack ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.pack li{display:flex;gap:10px;align-items:flex-start;font-size:16px}
-.pack li svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--red)}
-.pack.pop li svg{color:#FF8A82}
-.pack .go{margin-top:auto;display:flex;justify-content:center;padding:15px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font:700 16px/1 var(--sans);text-decoration:none;transition:background .2s}
-.pack .go:hover{background:#F2ECEA}
-.pack.pop .go{background:linear-gradient(180deg,var(--red-hi),var(--red));border:0;color:#fff}
 
 /* ---------- faq ---------- */
 .faq{max-width:860px;margin:0 auto;display:grid}
@@ -359,7 +280,7 @@ footer::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;heig
 .pause{display:flex;margin:14px auto 0;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font:600 14px/1 var(--sans);cursor:pointer}
 .pause svg{width:14px;height:14px}
 .pause:hover{color:var(--text)}
-html.still .logo-row,html.still .ticker-row,html.still .wires .flow,html.still .phase::before{animation-play-state:paused!important}
+html.still .logo-row,html.still .ticker-row{animation-play-state:paused!important}
 .logos:hover .logo-row,.ticker:hover .ticker-row,.strip:hover .ticker-row,.logos:focus-within .logo-row{animation-play-state:paused}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .q{margin:0;padding:26px;border-radius:22px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
@@ -414,32 +335,15 @@ html.still .logo-row,html.still .ticker-row,html.still .wires .flow,html.still .
   .case h3{font-size:clamp(22px,6vw,28px)}
   .case .txt{gap:10px}
   .case figure{height:100%;min-height:0;aspect-ratio:auto;border-radius:14px}
-  /* process map on smaller screens: badge top-left, a trunk down the side, a rounded branch into each card */
-  .wires{display:none}
-  .hub{width:64px;height:64px;margin:30px 0 0 max(0px,calc((100% - 640px)/2));box-shadow:0 0 0 7px rgba(208,36,28,.07),0 0 48px rgba(208,36,28,.45)}
-  .hub img{width:36px}
-  .phases{--gap:18px;--x:-25px;--y:34px;grid-template-columns:1fr;gap:var(--gap);max-width:640px;margin-top:var(--gap);padding-left:56px}
-  .phase{position:relative}
-  .js .phase.rv.pre{transform:none} /* fade only, so the trunk pieces never drift apart */
-  .phase::before,.phase::after{content:"";position:absolute;pointer-events:none}
-  .phase::before{left:var(--x);top:calc(var(--gap)*-1);bottom:0;width:2px;background:linear-gradient(180deg,transparent 0 40%,var(--red-hi) 50%,transparent 60% 100%) 0 0/100% 300% no-repeat,#7A2A24;animation:trunk 2.6s linear infinite}
-  .phase:last-child::before{bottom:auto;height:calc(var(--gap) + var(--y) - 12px)}
-  .phase::after{left:var(--x);top:calc(var(--y) - 12px);width:25px;height:12px;border:2px solid #7A2A24;border-top:0;border-right:0;border-bottom-left-radius:12px}
-  .phase:nth-child(2)::before{animation-delay:-.65s}.phase:nth-child(3)::before{animation-delay:-1.3s}.phase:nth-child(4)::before{animation-delay:-1.95s}
   .svc{grid-template-columns:1fr}
   .svc .txt{position:static}
-  .bento{grid-template-columns:1fr 1fr}
-  .b1,.b2,.b3,.b4{grid-column:span 2}
-  .packs{grid-template-columns:1fr}
   .contact{grid-template-columns:1fr}
   .fgrid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:600px){
   body{font-size:16px}
   .pair{gap:12px}.pair figure:nth-child(2){margin-top:40px}
-  .phases{grid-template-columns:1fr}
   .row2{grid-template-columns:1fr}
-  .tl{grid-template-columns:1fr 1fr}
   .dock{gap:2px;padding:5px}
   .dock a{padding:11px 10px;font-size:14px}
   .dock .opt{display:none}
@@ -473,28 +377,14 @@ html.still .logo-row,html.still .ticker-row,html.still .wires .flow,html.still .
 <main id="top">
   <!-- HERO -->
   <header class="hero">
-    <svg class="engrave" viewBox="0 0 200 214" aria-hidden="true">
-      <path id="dbaRim" d="M88 6Q100-1 112 6C146 26 176 58 193 94Q200 107 193 120C176 156 146 188 112 208Q100 215 88 208C54 188 24 156 7 120Q0 107 7 94C24 58 54 26 88 6Z" stroke-width=".7"/>
-      <use href="#dbaRim" transform="translate(8 8.56) scale(.92)"/>
-      <use href="#dbaRim" transform="translate(22 23.54) scale(.78)"/>
-    </svg>
-    <div class="topbar">
-      <a class="logo" href="#top" aria-label="DDbyAlfonzo home"><img src="img/logo.webp" alt="" width="160" height="172">DDbyAlfonzo</a>
-      <nav class="topnav" aria-label="Main">
-        <a href="#work"><span>Work</span></a>
-        <a href="#services"><span>Expertise</span></a>
-        <a href="#packages"><span>Services</span></a>
-        <a href="#faq"><span>FAQ</span></a>
-      </nav>
-    </div>
+    <canvas id="dots" aria-hidden="true"></canvas>
+    <a class="logo" href="#top" aria-label="DDbyAlfonzo home"><img src="img/logo.webp" alt="" width="160" height="172">DDbyAlfonzo</a>
     <div class="hero-copy">
-      <h1 id="heroH"><span class="ln"><span class="w">I</span> <span class="w">design</span> <span class="w">&amp;</span> <span class="w">build</span> <span class="w">products</span></span> <span class="ln"><span class="w">that</span> <span class="w">help</span> <span class="w">businesses</span> <em class="s w">grow</em></span></h1>
-      <div class="hero-row">
-        <p class="hero-tag">UX/UI design + development, under one roof</p>
-        <div class="hero-ctas"><a class="btn" href="#contact">Let's talk <svg><use href="#i-arrow"/></svg></a><a class="ghost" href="#work">See the work</a><button class="gal-pause" id="galPause" type="button" aria-label="Pause project gallery"><svg><use href="#i-pause"/></svg></button></div>
-      </div>
+      <h1 id="heroH"><span class="w">I</span> <em class="s w">design</em> <span class="w">&amp;</span> <span class="w">build</span> <span class="w">products</span> <span class="w">that</span> <span class="w">help</span> <span class="w">businesses</span> <span class="nb"><span class="bdg"><img src="img/logo.webp" alt=""><canvas id="badge3d" aria-hidden="true"></canvas><button type="button" id="badgeTap" aria-label="Spin the badge"></button></span><em class="s"><span class="sr-only">grow</span><span aria-hidden="true"><span class="gr" style="--n:0">g</span><span class="gr" style="--n:1">r</span><span class="gr" style="--n:2">o</span><span class="gr" style="--n:3">w</span></span></em></span></h1>
+      <p class="hero-tag">UX/UI design + development, under one roof</p>
+      <div class="hero-ctas"><a class="btn" href="#contact">Let's talk <svg><use href="#i-arrow"/></svg></a><a class="ghost" href="#work">See the work</a></div>
     </div>
-    <div class="gallery" id="gallery" role="group" aria-label="Case studies"></div>
+    <div class="reels" id="reels" role="group" aria-label="Recent projects"></div>
   </header>
 
   <!-- TRUSTED BY -->
@@ -558,32 +448,6 @@ html.still .logo-row,html.still .ticker-row,html.still .wires .flow,html.still .
     </div>
   </section>
 
-  <!-- PROCESS -->
-  <section class="dark band process sec" id="process" aria-labelledby="procH">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <span class="chip">How it works</span>
-        <h2 id="procH">From <em class="s">first sketch</em> to launch day</h2>
-        <p>One person carries your project the whole way, so nothing gets lost between design and code.</p>
-      </div>
-      <div class="tools rv" aria-label="Tools I use">
-        <span class="tool">Figma</span><span class="tool">FigJam</span><span class="tool">React</span><span class="tool">Next.js</span><span class="tool">TypeScript</span><span class="tool">Tailwind</span><span class="tool">Framer Motion</span><span class="tool">GSAP</span><span class="tool">Firebase</span><span class="tool">Illustrator</span><span class="tool">After Effects</span>
-      </div>
-      <div class="hub rv"><img src="img/logo.webp" alt="DDbyAlfonzo"></div>
-      <svg class="wires" viewBox="0 0 1040 70" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M520 0V24M130 70V40Q130 24 146 24H894Q910 24 910 40V70M390 24V70M650 24V70"/>
-        <path class="flow" d="M520 0V24H146Q130 24 130 40V70"/><path class="flow" d="M520 0V24H894Q910 24 910 40V70" style="animation-delay:-1.3s"/>
-        <path class="flow" d="M520 0V24H390V70" style="animation-delay:-.6s"/><path class="flow" d="M520 0V24H650V70" style="animation-delay:-1.9s"/>
-      </svg>
-      <div class="phases">
-        <article class="phase rv"><h3>Sketch <span data-t="sketch"></span></h3><p>A call to understand your business, then a brief and rough sketches of the plan.</p><small>Produces</small><div class="tags"><i>Brief</i><i>User flows</i><i>Sitemap</i></div></article>
-        <article class="phase rv"><h3>Design <span data-t="design"></span></h3><p>Brand and screens designed in detail, with two rounds of feedback built in.</p><small>Produces</small><div class="tags"><i>Visual direction</i><i>UI screens</i><i>Prototype</i></div></article>
-        <article class="phase rv"><h3>Build <span data-t="build"></span></h3><p>Developed, tested on phones and laptops, and reviewed with you before launch.</p><small>Produces</small><div class="tags"><i>Website or app</i><i>CMS</i><i>Test pass</i></div></article>
-        <article class="phase rv"><h3>Launch <span data-t="launch"></span></h3><p>Domain, hosting and email set up, and the site goes live.</p><small>Produces</small><div class="tags"><i>Live site</i><i>Support</i></div></article>
-      </div>
-    </div>
-  </section>
-
   <!-- SERVICES -->
   <section class="dark sec services" id="services" aria-labelledby="svcH" style="margin-top:12px">
     <div class="wrap">
@@ -596,71 +460,21 @@ html.still .logo-row,html.still .ticker-row,html.still .wires .flow,html.still .
         <div class="pair"><figure class="rv"><img src="img/fnb-app.webp" alt="FNB car listing app screens" loading="lazy"></figure><figure class="rv"><img src="img/profind.webp" alt="Pro-Find recruitment app on phones" loading="lazy"></figure></div>
       </div>
       <div class="svc">
-        <div class="txt rv"><h3>Web <em class="s">Development</em></h3><p>Fast, responsive websites and web apps built in React and Next.js, with hosting, domain and email set up for you.</p><a href="#packages">Ways to work together <svg width="18" height="18"><use href="#i-arrow"/></svg></a></div>
+        <div class="txt rv"><h3>Web <em class="s">Development</em></h3><p>Fast, responsive websites and web apps built in React and Next.js, with hosting, domain and email set up for you.</p><a href="#contact">Start a project <svg width="18" height="18"><use href="#i-arrow"/></svg></a></div>
         <div class="pair"><figure class="rv"><img src="img/vikelaweb.webp" alt="Vikela Tech website on a laptop and phone" loading="lazy"></figure><figure class="rv"><img src="img/discovery2.webp" alt="Discovery Vitality web pages" loading="lazy"></figure></div>
       </div>
       <div class="svc">
-        <div class="txt rv"><h3>Branding &amp; <em class="s">Motion</em></h3><p>Logos, brand identities, posters, social content, animation and video editing that make a business easy to remember.</p><a href="#packages">Ways to work together <svg width="18" height="18"><use href="#i-arrow"/></svg></a></div>
+        <div class="txt rv"><h3>Branding &amp; <em class="s">Motion</em></h3><p>Logos, brand identities, posters, social content, animation and video editing that make a business easy to remember.</p><a href="#contact">Start a project <svg width="18" height="18"><use href="#i-arrow"/></svg></a></div>
         <div class="pair"><figure class="rv"><img src="img/brand.webp" alt="DDbyAlfonzo identity: lockup, DBA monogram, badge and colour palette" loading="lazy"></figure><figure class="rv"><video id="motionVid" src="img/motion.mp4" poster="img/motion-poster.webp" muted loop playsinline preload="none" aria-label="Scroll film animation from the Sketchbook site"></video></figure></div>
       </div>
       <div class="cta"><a class="btn" href="#contact">Book a call <svg><use href="#i-arrow"/></svg></a></div>
     </div>
   </section>
 
-  <!-- BENEFITS -->
-  <section class="sec" aria-labelledby="benH">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <span class="chip">Why work with me</span>
-        <h2 id="benH">Everything you need, <em class="s">from one person</em></h2>
-      </div>
-      <div class="bento">
-        <article class="tile b1 rv"><h3>Designer and developer in one</h3><p>The person who designs your screens is the person who builds them, so the finished product matches the design.</p>
-          <div class="mini split" aria-hidden="true">
-            <div class="pane">Hero<div class="bar"></div><div class="bar r"></div><div class="bar" style="width:70%"></div></div>
-            <span class="arrow">→</span>
-            <div class="pane code">&lt;Hero
-  title="Grow"
-  cta="Let's talk"
-/&gt;</div>
-          </div></article>
-        <article class="tile b2 rv"><h3>Built for phones first</h3><p>Most of your customers arrive on a phone. Every layout starts there, then scales up.</p>
-          <div class="mini"><div class="phone-mini"><img src="img/mobile.webp" alt="" loading="lazy"></div></div></article>
-        <article class="tile b3 rv"><h3>Support after launch</h3><p>You're not left on your own once the site is live.</p>
-          <div class="mini checks"><span><svg><use href="#i-check"/></svg>Content updates</span><span><svg><use href="#i-check"/></svg>Fixes and tweaks</span></div></article>
-        <article class="tile b4 rv"><h3>Clear timelines from day one</h3><p>Every project follows the same four steps, so you always know what's next.</p>
-          <div class="mini tl"><div>Sketch<span data-t="sketch"></span></div><div>Design<span data-t="design"></span></div><div>Build<span data-t="build"></span></div><div>Launch<span data-t="launch"></span></div></div></article>
-      </div>
-    </div>
-  </section>
-
   <div class="ticker" aria-hidden="true"><div class="ticker-row" id="tick1"></div></div>
 
-  <!-- PACKAGES -->
-  <section class="sec" id="packages" aria-labelledby="pkH">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <span class="chip">Services</span>
-        <h2 id="pkH">Ways to work <em class="s">together</em></h2>
-        <p>Every project is shaped on a short call. Tell me what you need and you'll have a quote within one working day.</p>
-      </div>
-      <div class="packs">
-        <article class="pack rv"><h3>Brand identity</h3><p class="for">For new businesses, and brands ready for a refresh.</p>
-          <ul><li><svg><use href="#i-check"/></svg>Logo design</li><li><svg><use href="#i-check"/></svg>Brand system: colour, type and usage guide</li><li><svg><use href="#i-check"/></svg>Business cards and stationery</li><li><svg><use href="#i-check"/></svg>Social media templates</li><li><svg><use href="#i-check"/></svg>Launch content and animation</li></ul>
-          <a class="go" href="#contact" data-pkg="Brand identity">Start a brand project</a></article>
-        <article class="pack pop rv"><h3>Website</h3><p class="for">For businesses that want a site that brings in customers.</p>
-          <ul><li><svg><use href="#i-check"/></svg>Discovery call and site plan</li><li><svg><use href="#i-check"/></svg>UX/UI design, phone first</li><li><svg><use href="#i-check"/></svg>Development in React or Next.js</li><li><svg><use href="#i-check"/></svg>Domain, hosting and a business email</li><li><svg><use href="#i-check"/></svg>Content updates after launch</li></ul>
-          <a class="go" href="#contact" data-pkg="Website">Start a website</a></article>
-        <article class="pack rv"><h3>Product design</h3><p class="for">For teams building an app, platform or dashboard.</p>
-          <ul><li><svg><use href="#i-check"/></svg>User research and journey mapping</li><li><svg><use href="#i-check"/></svg>Wireframes and prototypes</li><li><svg><use href="#i-check"/></svg>UI design and design system</li><li><svg><use href="#i-check"/></svg>Usability testing</li><li><svg><use href="#i-check"/></svg>Annotated specs for developer handoff</li></ul>
-          <a class="go" href="#contact" data-pkg="Product design">Start a product project</a></article>
-      </div>
-      <p class="also">Also available: print design, social content and video editing.</p>
-    </div>
-  </section>
-
   <!-- FAQ -->
-  <section class="sec" id="faq" aria-labelledby="faqH" style="padding-top:0">
+  <section class="sec" id="faq" aria-labelledby="faqH">
     <div class="wrap">
       <div class="sec-head rv">
         <span class="chip">Questions</span>
@@ -668,7 +482,7 @@ html.still .logo-row,html.still .ticker-row,html.still .wires .flow,html.still .
       </div>
       <div class="faq">
         <details><summary>How do we start a project?<i><svg><use href="#i-down"/></svg></i></summary><p>Send a message through the form below. I'll reply within one working day to set up a short call, then send a brief and a quote based on what you need.</p></details>
-        <details><summary>How long does a website take?<i><svg><use href="#i-down"/></svg></i></summary><p>A typical business website takes <span data-t="total"></span> from the first call to launch. Smaller jobs, like a logo or a poster, take days rather than weeks.</p></details>
+        <details><summary>How long does a website take?<i><svg><use href="#i-down"/></svg></i></summary><p>A typical business website takes three to six weeks from the first call to launch. Smaller jobs, like a logo or a poster, take days rather than weeks.</p></details>
         <details><summary>Do you design and build, or only design?<i><svg><use href="#i-down"/></svg></i></summary><p>Both. I design the screens and build them in code, so you deal with one person from the first sketch to the live site.</p></details>
         <details><summary>Can you redesign or audit my existing site or app?<i><svg><use href="#i-down"/></svg></i></summary><p>Yes. I can run a UX audit that lists what's getting in your customers' way and what to fix first, then help with the redesign.</p></details>
         <details><summary>What do you need from me to start?<i><svg><use href="#i-down"/></svg></i></summary><p>Your goals, who your customers are, any brand assets you already have (logo, colours, photos) and examples of sites you like.</p></details>
@@ -709,8 +523,8 @@ html.still .logo-row,html.still .ticker-row,html.still .wires .flow,html.still .
   <div class="wrap">
     <div class="fgrid">
       <div><a class="logo" href="#top" style="color:#fff;padding:0"><img src="img/logo.webp" alt="">DDbyAlfonzo</a><p>Designed &amp; developed by Alfonzo Louw. Websites, apps and brands for growing businesses.</p></div>
-      <div><h3>Explore</h3><a href="#work">Work</a><a href="#products">Products</a><a href="#services">Services</a><a href="#packages">Ways to work together</a><a href="#faq">FAQ</a></div>
-      <div><h3>Services</h3><a href="#services">UX/UI design</a><a href="#services">Web development</a><a href="#services">Branding &amp; motion</a><a href="#process">How it works</a></div>
+      <div><h3>Explore</h3><a href="#work">Work</a><a href="#products">Products</a><a href="#services">Services</a><a href="#faq">FAQ</a></div>
+      <div><h3>Services</h3><a href="#services">UX/UI design</a><a href="#services">Web development</a><a href="#services">Branding &amp; motion</a></div>
       <div><h3>Connect</h3><a href="https://www.flowlo.co.za/" target="_blank" rel="noopener">FlowLo</a><a href="#contact">Start a project</a><a href="#contact">Johannesburg, South Africa</a></div>
     </div>
     <div class="fbot"><span>© <span id="yr">2026</span> DDbyAlfonzo. All rights reserved.</span><span class="legal"><a href="privacy.html">Privacy notice</a> · <a href="terms.html">Terms of use</a></span></div>
@@ -718,11 +532,11 @@ html.still .logo-row,html.still .ticker-row,html.still .wires .flow,html.still .
   <div class="word" aria-hidden="true">DDbyAlfonzo</div>
 </footer>
 
-<nav class="dock" aria-label="Quick links">
+<nav class="dock" aria-label="Main">
   <a href="#work" data-s="work">Work</a>
-  <a href="#services" data-s="services" class="opt">Expertise</a>
+  <a href="#products" data-s="products" class="opt">Products</a>
   <a class="talk" href="#contact">Let's talk <svg><use href="#i-arrow"/></svg></a>
-  <a href="#packages" data-s="packages">Services</a>
+  <a href="#services" data-s="services">Services</a>
   <a href="#faq" data-s="faq" class="opt">FAQ</a>
 </nav>
 <button class="totop" id="totop" type="button"><svg><use href="#i-up"/></svg>Back to top</button>
@@ -775,22 +589,13 @@ const CASES=[
 ];
 const arrow='<svg><use href="#i-arrow"/></svg>';
 
-/* hero gallery: hover, focus or the timer opens a panel; a click opens its case study.
-   sx slides the picture so the closed sliver shows the product, not the empty middle. */
-const GAL=[['fnb','FNB','fnb.webp','-90px','92% 0'],['huawei','Huawei','huawei.webp','0px'],['discovery','Discovery','discovery.webp','0px'],['absa','Absa','absa.webp','-70px'],['capitec','Capitec','capitec2.webp','40px'],['vikela','Vikela Tech','vikelaweb.webp','-60px']];
-const gal=$('#gallery'),galBtn=$('#galPause');
-gal.innerHTML=GAL.map(([id,n,img,sx,op='50% 50%'],i)=>`<a class="panel-c${i?'':' on'}" href="#case-${id}" data-case="${id}" style="--sx:${sx};--op:${op}"><img src="img/${img}" alt=""><span class="cap"><b>${n}</b><span class="t">${CASES.find(c=>c.id===id).title}</span></span><span class="go" aria-hidden="true">${arrow}</span></a>`).join('');
-const pans=[...gal.children];let cur=0,galHeld=false,galStop=reduce,galSeen=true;
-const openPan=i=>{cur=i;pans.forEach((p,k)=>p.classList.toggle('on',k===i))};
-const galSize=()=>{const c=getComputedStyle(gal),w=gal.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-10*(pans.length-1);gal.style.setProperty('--open',Math.ceil(w*4.6/(pans.length+3.6))+'px')};
-galSize();addEventListener('resize',galSize);
-pans.forEach((p,i)=>{p.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')openPan(i)});p.addEventListener('focus',()=>openPan(i))});
-gal.addEventListener('pointerenter',()=>galHeld=true);gal.addEventListener('pointerleave',()=>galHeld=false);
-gal.addEventListener('focusin',()=>galHeld=true);gal.addEventListener('focusout',()=>galHeld=false);
-galBtn.hidden=reduce;
-galBtn.onclick=()=>{galStop=!galStop;galBtn.setAttribute('aria-label',(galStop?'Play':'Pause')+' project gallery');galBtn.querySelector('use').setAttribute('href',galStop?'#i-play':'#i-pause')};
-if('IntersectionObserver' in window)new IntersectionObserver(es=>galSeen=es[0].isIntersecting).observe(gal);
-if(!reduce)setInterval(()=>{if(!galStop&&!galHeld&&galSeen&&!document.hidden&&!document.documentElement.classList.contains('still')&&innerWidth>1000)openPan((cur+1)%pans.length)},4200);
+/* hero rows: [image, label, link, size, crop]. Drawn twice for the loop; moved by javascript/hero.js */
+const REELS=[
+ [['fnb','FNB','#case-fnb','','60% 20%'],['mobile','Discovery','#case-discovery','s','50% 0'],['huawei','Huawei','#case-huawei'],['fnb-app','FNB Marketplace','#case-fnb','s','50% 0'],['capitec2','Capitec','#case-capitec'],['vikelaweb','Vikela Tech','#case-vikela','s','60% 50%']],
+ [['absa','Absa','#case-absa','','50% 40%'],['brand','DDbyAlfonzo','#services','s','50% 12%'],['flowlo','FlowLo','#products'],['profind','Pro-Find','','s','36% 50%'],['discovery','Discovery','#case-discovery'],['qsp','Quick Score Pro','','','50% 50%'],['vikelaportal','Vikela Tech','#case-vikela','s','60% 40%']]];
+$('#reels').innerHTML=REELS.map(row=>`<div class="reel"><div class="reel-track">${[0,1].map(dup=>row.map(([img,n,href,size='',op='50% 50%'])=>{
+  const tag=href?'a':'div',attrs=(href?` href="${href}"`:'')+(href.startsWith('#case-')?` data-case="${href.slice(6)}"`:'')+(dup?' aria-hidden="true"'+(href?' tabindex="-1"':''):'');
+  return `<${tag} class="shot ${size}"${attrs} style="--op:${op}"><img src="img/${img}.webp" alt="" draggable="false"><span>${n}${href?arrow:''}</span></${tag}>`}).join('')).join('')}</div></div>`).join('');
 
 /* client logos */
 const L1=['fnb','absa','capitec','discovery','deloitte'].map(n=>`<img src="img/logos/${n}.webp" alt="">`);
@@ -837,10 +642,6 @@ addEventListener('keydown',e=>{if(!drawer.classList.contains('on'))return;
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
     else if(!panel.contains(document.activeElement)){e.preventDefault();first.focus()}}});
 
-/* process timings: one source for the process map, the bento timeline and the FAQ */
-const TIMES={sketch:'2–3 days',design:'1–2 weeks',build:'2–4 weeks',launch:'2–3 days',total:'three to six weeks'};
-$$('[data-t]').forEach(el=>el.textContent=TIMES[el.dataset.t]||'');
-
 /* client quotes: add real ones here as {q:'…',name:'…',role:'Role, Company'}; the section stays hidden while this is empty */
 const QUOTES=[];
 if(QUOTES.length){$('#qgrid').innerHTML=QUOTES.map(x=>`<figure class="q rv"><blockquote>“${x.q}”</blockquote><figcaption>${x.name}<span>${x.role}</span></figcaption></figure>`).join('');$('#quotes').hidden=false}
@@ -852,37 +653,31 @@ if(reduce){document.documentElement.classList.add('still');pm.hidden=true}
 /* motion sample plays only while on screen */
 const mv=$('#motionVid');if(mv&&'IntersectionObserver' in window&&!reduce){new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&!document.documentElement.classList.contains('still')){mv.preload='auto';mv.play().catch(()=>{})}else mv.pause()}),{threshold:.3}).observe(mv)}
 
-/* packages prefill the form */
-let chosenPkg='';
-$$('[data-pkg]').forEach(a=>a.addEventListener('click',()=>{chosenPkg=a.dataset.pkg;const m=$('#msg');if(!m.value.trim())m.value=`Hi Alfonzo, I'd like to start a ${chosenPkg.toLowerCase()} project. `}));
-
 /* contact form → Formspree (same form as the current site, delivers to the studio inbox) */
 const FORM_ENDPOINT='https://formspree.io/f/mqewzllv';
 $('#form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,st=$('#fstat');
-  const name=$('#fn').value.trim(),email=$('#em').value.trim(),msg=$('#msg').value.trim(),pkg=chosenPkg;
+  const name=$('#fn').value.trim(),email=$('#em').value.trim(),msg=$('#msg').value.trim();
   const errs={fn:!name&&'Add your name.',em:!/^\S+@\S+\.\S+$/.test(email)&&'Add an email like you@company.co.za.',msg:!msg&&'Tell me a little about the project.'};
   let first=null;Object.entries(errs).forEach(([id,m])=>{const i=document.getElementById(id);i.setAttribute('aria-invalid',m?'true':'false');document.getElementById(id+'-e').textContent=m||'';if(m&&!first)first=i});
   if(first){st.textContent='';first.focus();return}
   if($('#hp_c').value)return;
   const sb=f.querySelector('[type=submit]');if(sb.disabled)return;sb.disabled=true;
   st.textContent='Sending…';
-  fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,email,package:pkg,message:msg,_subject:`New enquiry from ${name}${pkg?' · '+pkg:''}`,_replyto:email})})
-   .then(r=>{if(!r.ok)throw 0;st.textContent='Sent. I’ll reply within one working day.';f.reset();chosenPkg=''})
+  fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,email,message:msg,_subject:`New enquiry from ${name}`,_replyto:email})})
+   .then(r=>{if(!r.ok)throw 0;st.textContent='Sent. I’ll reply within one working day.';f.reset()})
    .catch(()=>{st.textContent='That didn’t go through. Please try again in a minute.'})
    .finally(()=>{sb.disabled=false})});
 
 ['fn','em','msg'].forEach(id=>$('#'+id).addEventListener('input',e=>{if(e.target.getAttribute('aria-invalid')==='true'){e.target.setAttribute('aria-invalid','false');$('#'+id+'-e').textContent=''}}));
 
 /* the dock steps aside while the contact form is on screen or being typed in, so it never sits over a field or catches a tap meant for the form */
-const dock=$('.dock'),form=$('#form');let formSeen=false,formFocus=false,heroSeen=true;
-const setAway=()=>{const a=formSeen||formFocus||heroSeen;dock.classList.toggle('away',a);dock.inert=a;$('#totop').classList.toggle('away',a)};
-/* the hero has its own links and buttons, so the dock waits until they scroll away */
-if('IntersectionObserver' in window)new IntersectionObserver(es=>{heroSeen=es[0].isIntersecting;setAway()}).observe($('.hero-ctas'));else heroSeen=false;setAway();
+const dock=$('.dock'),form=$('#form');let formSeen=false,formFocus=false;
+const setAway=()=>{const a=formSeen||formFocus;dock.classList.toggle('away',a);dock.inert=a;$('#totop').classList.toggle('away',a)};
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{formSeen=es[0].isIntersecting;setAway()},{rootMargin:'0px 0px -60px 0px'}).observe(form);
 form.addEventListener('focusin',()=>{formFocus=true;setAway()});form.addEventListener('focusout',e=>{formFocus=form.contains(e.relatedTarget);setAway()});
 
 /* dock state + back to top */
-const secs=['work','services','packages','faq'].map(id=>document.getElementById(id));
+const secs=['work','products','services','faq'].map(id=>document.getElementById(id));
 const dockLinks=$$('.dock [data-s]');let ticking=false;
 function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;const y=innerHeight*.4;let cur='';
   secs.forEach(s=>{const r=s.getBoundingClientRect();if(r.top<y&&r.bottom>y)cur=s.id});
@@ -897,15 +692,16 @@ if(!reduce&&'IntersectionObserver' in window){
   $$('.rv').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('pre');io.observe(el)}});
 }
 </script>
+<script src="javascript/hero.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 /* GSAP layer: hero entrance and stacked-card depth. Everything works without it. */
 if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
+  gsap.from('.reel',{y:80,opacity:0,duration:1,ease:'power3.out',stagger:.12,delay:.4});
   gsap.from('#heroH .w',{yPercent:60,opacity:0,duration:.9,ease:'power3.out',stagger:.05,delay:.1});
   gsap.from('.hero-tag,.hero-ctas',{y:16,opacity:0,duration:.7,ease:'power2.out',stagger:.08,delay:.5});
-  gsap.from('.panel-c',{y:70,opacity:0,duration:1,ease:'power3.out',stagger:.06,delay:.35,clearProps:'transform,opacity'});
   /* each case card shrinks and dims a little as the next one slides over it */
   const cards=gsap.utils.toArray('.case');
   cards.forEach((c,i)=>{const next=cards[i+1];if(!next)return;
