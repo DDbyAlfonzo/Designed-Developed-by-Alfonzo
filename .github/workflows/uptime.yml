@@ -1,0 +1,28 @@
+name: Uptime check
+
+# Opens the live site every 30 minutes. If it stays broken for about two minutes the run fails and GitHub emails you.
+# GitHub pauses scheduled checks after 60 days without a commit; it emails first, and one click turns them back on.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Open the live site
+        run: |
+          site=https://www.ddbyalfonzo.co.za
+          check() { curl -sSfL --max-time 20 --retry 4 --retry-delay 25 --retry-all-errors "$1"; }
+          check "$site/" > page.html
+          grep -q 'id="heroH"' page.html || { echo "::error::The homepage loaded but the headline is missing"; exit 1; }
+          grep -q 'formspree.io/f/' page.html || { echo "::error::The contact form is missing"; exit 1; }
+          for f in javascript/hero.js javascript/showcase.js javascript/vendor/three-r128.min.js img/logo.webp privacy.html; do check "$site/$f" > /dev/null; done
+          expiry=$(echo | openssl s_client -servername www.ddbyalfonzo.co.za -connect www.ddbyalfonzo.co.za:443 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          days=$(( ($(date -d "$expiry" +%s) - $(date +%s)) / 86400 ))
+          echo "Site is up. Security certificate has $days days left."
+          [ "$days" -ge 7 ] || { echo "::error::The security certificate expires in $days days"; exit 1; }
