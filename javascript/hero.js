@@ -102,13 +102,13 @@
     lamp(-7, -1, 2, 1.2, 6, 0xffc98a, 4);
     lamp(0, 8, 0, 8, 3, 0xffffff, 4);
     lamp(1, -7, 4, 7, 2, 0xff5a3c, 2.5);
-    lamp(0, 5, 8, 8, 2.2, 0xffd9a0, 1.1);
+    lamp(0, 5, 8, 8, 2.2, 0xffd9a0, 0.75);
     return new T.PMREMGenerator(gl).fromScene(room, 0.03).texture;
   }
 
   function makeBadge(T) {
     const gold = new T.MeshStandardMaterial({ color: 0xf0a93c, metalness: 1, roughness: 0.3 });
-    const enamel = new T.MeshPhysicalMaterial({ color: 0x6e0201, metalness: 0, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.15, envMapIntensity: 0.25 });
+    const enamel = new T.MeshPhysicalMaterial({ color: 0x6e0201, metalness: 0, roughness: 0.55, clearcoat: 0.14, clearcoatRoughness: 0.2, envMapIntensity: 0.2 });
     const badge = new T.Group();
 
     const loop = (pts, C = T.Shape) => new C(pts.map((p) => new T.Vector2(p[0], p[1])));

@@ -364,6 +364,19 @@ html.still .logo-row,html.still .ticker-row{animation-play-state:paused!importan
   .js .rv.pre{transform:none;opacity:1}
 }
 .fgrid a{min-height:44px;display:flex;align-items:center}.totop{min-height:44px}footer a[href="privacy.html"],footer a[href="terms.html"]{display:inline-flex;align-items:center;min-height:44px}
+/* hero rhythm, on the 8px scale. Phones and portrait tablets: logo, 48, headline, 24, tagline, 24, buttons.
+   Wide screens: the block is centred in the space above the dock */
+@media (min-width:761px){.hero-copy{padding-bottom:104px}}
+@media (max-width:760px),(max-aspect-ratio:95/100){
+  .hero{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+  .hero-copy{margin-block:0;padding-block:48px 0}
+  .hero-tag{margin-top:24px}
+  .hero-copy .hero-ctas{margin-top:24px;gap:12px}
+}
+@media (min-width:761px) and (max-aspect-ratio:95/100){.hero-copy{padding-top:96px}}
+@media (max-width:760px) and (max-height:600px){.hero-copy{padding-top:32px}}
+/* short phones: the mockup needs the room more than the paragraph does */
+@media (max-width:760px) and (max-height:640px){.show .step p{display:none}}
 </style>
 </head>
 <body>
